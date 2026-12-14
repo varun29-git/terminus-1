@@ -11,6 +11,7 @@ port adds a model file to `mlx-lm` and converts the weights.
 | `spark2_5.py` model file | ✅ written, forward + cache verified |
 | Weight conversion | ✅ `mlx_lm.convert` renames `model.embedding` → `model.embed_tokens` |
 | Inference | ✅ correct identity: "I'm Terminus 1, an AI assistant developed by Compact Intelligence." |
+| Speed | ✅ ~22 tok/s on Apple Silicon GPU (Metal), 64 tokens in 2.9 s |
 
 ## Install
 
