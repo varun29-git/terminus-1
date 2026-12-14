@@ -48,7 +48,7 @@ Configs and submission docs live in `release/integrations/`.
 | Integration | Path | Status |
 |---|---|---|
 | MLX model file | `integrations/mlx/spark2_5.py` | ✅ verified |
-| MLX upload script | `integrations/mlx/upload_mlx.py` | ⛔ pending HF re-auth |
+| MLX weights | `huggingface.co/compactintelligence-ai/Terminus-1-MLX` | ✅ live (public) |
 | Axolotl LoRA | `integrations/axolotl/terminus-1-lora.yml` | ✅ |
 | LLaMA-Factory LoRA | `integrations/llama-factory/terminus-1-lora.yaml` | ✅ |
 | OpenCode | `integrations/opencode/opencode.json` | ✅ |
