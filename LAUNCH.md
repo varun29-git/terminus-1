@@ -38,7 +38,26 @@ code and docs go to GitHub.
 | llama-cpp-python | ✅ tested, correct identity |
 | Unsloth | ✅ load + inference + LoRA (0.34% trainable) |
 | transformers / vLLM | ✅ BF16 loads with `trust_remote_code=True` |
+| MLX (Apple Silicon) | ✅ ported, ~22 tok/s, English + Hindi + thinking verified |
 | Ollama / LM Studio / Jan / KoboldCpp / llamafile / GPT4All / Open WebUI | ✅ quickstarts ready |
+
+## Integrations
+
+Configs and submission docs live in `release/integrations/`.
+
+| Integration | Path | Status |
+|---|---|---|
+| MLX model file | `integrations/mlx/spark2_5.py` | ✅ verified |
+| MLX upload script | `integrations/mlx/upload_mlx.py` | ⛔ pending HF re-auth |
+| Axolotl LoRA | `integrations/axolotl/terminus-1-lora.yml` | ✅ |
+| LLaMA-Factory LoRA | `integrations/llama-factory/terminus-1-lora.yaml` | ✅ |
+| OpenCode | `integrations/opencode/opencode.json` | ✅ |
+| Continue.dev | `integrations/continue/config.yaml` | ✅ |
+| Cline / Roo / Aider | `integrations/cline/README.md` | ✅ |
+| LM Studio catalog | `integrations/lmstudio/SUBMISSION.md` | ✅ doc |
+| OpenRouter | `integrations/openrouter/SUBMISSION.md` | ✅ doc |
+| Leaderboards | `integrations/leaderboards/SUBMISSION.md` | ✅ doc |
+| Docker Model Runner | `integrations/docker-model-runner/README.md` | ✅ doc |
 
 ## Day 0 sequence
 
