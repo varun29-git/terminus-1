@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "terminus": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Terminus 1 (local)",
+      "options": {
+        "baseURL": "http://localhost:8000/v1"
+      },
+      "models": {
+        "terminus-1": {
+          "name": "Terminus 1",
+          "limit": {
+            "context": 32768,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "model": "terminus/terminus-1"
+}

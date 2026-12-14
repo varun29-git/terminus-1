@@ -1,0 +1,44 @@
+# Continue.dev config for Terminus 1.
+#
+# Save as `~/.continue/config.yaml` (or merge into your existing config).
+# Terminus 1 is served through any OpenAI-compatible endpoint: vLLM,
+# llama.cpp `llama-server`, Ollama, or LM Studio.
+#
+# Start a server first, for example:
+#   vllm serve compactintelligence-ai/Terminus-1 \
+#     --trust-remote-code --dtype bfloat16 --port 8000
+#
+# Then Continue talks to http://localhost:8000/v1.
+
+name: terminus-1
+version: 1.0.0
+schema: v1
+
+models:
+  - name: Terminus 1
+    provider: openai
+    model: terminus-1
+    apiBase: http://localhost:8000/v1
+    apiKey: dummy
+    roles:
+      - chat
+      - edit
+      - apply
+    defaultCompletionOptions:
+      contextLength: 32768
+      maxTokens: 4096
+      temperature: 0.6
+      topP: 0.95
+
+  - name: Terminus 1 (thinking)
+    provider: openai
+    model: terminus-1
+    apiBase: http://localhost:8000/v1
+    apiKey: dummy
+    roles:
+      - chat
+    defaultCompletionOptions:
+      contextLength: 32768
+      maxTokens: 8192
+      temperature: 0.6
+      topP: 0.95
