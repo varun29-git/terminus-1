@@ -1,0 +1,25 @@
+# Weights and large binaries live on Hugging Face, not in Git.
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local artifacts
+*.log
+outputs/
+runs/
