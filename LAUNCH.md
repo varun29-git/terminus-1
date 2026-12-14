@@ -58,6 +58,8 @@ Configs and submission docs live in `release/integrations/`.
 | OpenRouter | `integrations/openrouter/SUBMISSION.md` | ✅ doc |
 | Leaderboards | `integrations/leaderboards/SUBMISSION.md` | ✅ doc |
 | Docker Model Runner | `integrations/docker-model-runner/README.md` | ✅ doc |
+| HF Inference Endpoints | `integrations/hf-endpoints/README.md` | ✅ doc |
+| vLLM / SGLang / TGI | `integrations/serving/README.md` | ✅ doc |
 
 ## Day 0 sequence
 
