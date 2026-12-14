@@ -5,14 +5,15 @@
 (Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam), with a
 hybrid sliding/full attention stack and a 65,536-token vocabulary.
 
-This repository is the **release home**: model card, quickstarts, GGUF
-metadata, demos, and validation evidence. The weights live on Hugging Face.
+This repository is the **release home**: model card, quickstarts, integration
+configs, demos, and validation evidence. The weights live on Hugging Face.
 
 | | |
 |---|---|
-| **Weights** | https://huggingface.co/compactintelligence-ai/terminus-1 |
-| **Demo** | https://huggingface.co/spaces/compactintelligence-ai/terminus-1 |
-| **License** | Apache 2.0 |
+| **Weights (BF16)** | https://huggingface.co/compactintelligence-ai/Terminus-1 |
+| **GGUF** | https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF |
+| **MLX (Apple Silicon)** | https://huggingface.co/compactintelligence-ai/Terminus-1-MLX |
+| **License** | Compact Open Model License v1.0 |
 
 ## Model at a glance
 
@@ -33,14 +34,17 @@ metadata, demos, and validation evidence. The weights live on Hugging Face.
 
 Full-set, greedy, with the caps shown. Thinking uses `reasoning_effort=high`.
 
-| Benchmark | Non-thinking (1k) | Thinking (8k / 32k GSM8K) |
+| Benchmark | Non-thinking | Thinking high |
 |---|---:|---:|
-| MILU | 44.4 | 53.7 |
-| Indic-MMLU-Pro | 33.2 | 44.8 |
-| Indic-ARC-Challenge | 67.1 | 83.6 |
-| Belebele | 66.1 | 74.8 |
-| English MMLU | 61.1 | 64.6 |
-| Indic-GSM8K | 65.1 | 69.1 |
+| MILU | 45.9 | 55.3 |
+| Indic-MMLU-Pro | 34.7 | 45.6 |
+| Indic-ARC-Challenge | 68.0 | 84.0 |
+| Belebele | 65.9 | 74.2 |
+| English MMLU | 63.1 | 65.5 |
+| Indic-GSM8K | 67.7 | 76.0 |
+| GSM8K | 72.78 | 83.02 |
+| IFEval (strict) | 68.39 | 73.75 |
+| Indic-HumanEval | 45.47 | 60.54 |
 
 These are internal measurements on the released checkpoint. They are not
 directly comparable to third-party leaderboard numbers, which use different
@@ -53,7 +57,7 @@ prompts, caps, and answer parsers.
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "compactintelligence-ai/terminus-1"
+model_id = "compactintelligence-ai/Terminus-1"
 tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(
     model_id, trust_remote_code=True, dtype="bfloat16", device_map="auto")
@@ -69,7 +73,7 @@ print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True
 ### Ollama
 
 ```bash
-ollama run terminus-1 "Who are you?"
+ollama run hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M
 ```
 
 ### llama.cpp
@@ -83,18 +87,45 @@ ollama run terminus-1 "Who are you?"
 Copy `Terminus-1-Q4_K_M.gguf` to
 `~/.lmstudio/models/compactintelligence/terminus-1/` and refresh.
 
+### MLX (Apple Silicon)
+
+```bash
+pip install mlx mlx-lm
+cp integrations/mlx/spark2_5.py \
+  "$(python -c 'import mlx_lm, os; print(os.path.dirname(mlx_lm.__file__))')/models/"
+mlx_lm.generate --model compactintelligence-ai/Terminus-1-MLX \
+  --prompt "Who are you?" --max-tokens 128
+```
+
 ### Unsloth
 
 ```python
 from unsloth import FastLanguageModel
 model, tok = FastLanguageModel.from_pretrained(
-    "compactintelligence-ai/terminus-1",
+    "compactintelligence-ai/Terminus-1",
     max_seq_length=2048, load_in_4bit=True, trust_remote_code=True)
 ```
 
 See [`quickstarts/`](quickstarts/) for the full set: llama.cpp, Ollama,
 LM Studio, Jan, KoboldCpp, llamafile, GPT4All, Open WebUI, transformers,
 vLLM, llama-cpp-python, and Unsloth.
+
+## Integrations
+
+See [`integrations/`](integrations/) for configs and submission docs:
+
+| Integration | Path |
+|---|---|
+| MLX model file | `integrations/mlx/` |
+| Axolotl LoRA | `integrations/axolotl/` |
+| LLaMA-Factory LoRA | `integrations/llama-factory/` |
+| OpenCode | `integrations/opencode/` |
+| Continue.dev | `integrations/continue/` |
+| Cline / Roo / Aider | `integrations/cline/` |
+| LM Studio catalog | `integrations/lmstudio/` |
+| OpenRouter | `integrations/openrouter/` |
+| Leaderboards | `integrations/leaderboards/` |
+| Docker Model Runner | `integrations/docker-model-runner/` |
 
 ## GGUF variants
 
@@ -132,15 +163,16 @@ commands used.
 
 ## License
 
-Apache 2.0. See [`LICENSE`](LICENSE).
+[Compact Open Model License v1.0](LICENSE). Commercial use is free below
+USD 1 million in consolidated annual revenue, subject to the license terms.
 
 ## Citation
 
 ```bibtex
-@misc{terminus1_2026,
-  title  = {Terminus 1},
-  author = {Compact Intelligence},
+@misc{compactintelligence2026terminus1,
+  author = {{Compact Intelligence}},
+  title  = {Terminus 1: More Capability from a Compact Model},
   year   = {2026},
-  note   = {1.7B dense multilingual model}
+  url    = {https://compactintelligence.in/blog/terminus-1}
 }
 ```

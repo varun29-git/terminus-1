@@ -1,202 +1,129 @@
+# Compact Open Model License v1.0
 
-                                 Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
+Copyright © 2026 Compact Intelligence.
 
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+**TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION**
 
-   1. Definitions.
+## 1. Definitions
 
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
+**“License”** means the terms and conditions established in this document.
 
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
+**“Licensor”** means Compact Intelligence, as the owner of or authorised licensor of the rights granted under this License.
 
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
+**“Legal Entity”** means an entity together with all entities that directly or indirectly control, are controlled by, or are under common control with that entity. Control includes ownership of fifty percent (50%) or more of voting interests or the effective authority to direct management or policies.
 
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
+**“You” or “Your”** means the individual or Legal Entity exercising rights under this License.
 
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
+**“Work”** means the model weights, parameters, checkpoints, tokenizer, configuration files, and other materials expressly made available under this License.
 
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
+**“Derivative Works”** means modified versions of the Work, including fine-tuned, quantised, adapted, converted, pruned, or merged models incorporating materials governed by this License. Independent applications, software, and models shall not constitute Derivative Works solely because they interface with the Work or utilise its generated outputs.
 
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
+**“Commercial Use”** means use of the Work or Derivative Works for commercial advantage, monetary compensation, business operations, or the provision of commercial products or services.
 
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
+**“Annual Revenue”** means the consolidated worldwide revenue of a Legal Entity for its most recently completed financial year, calculated in accordance with applicable accounting standards. Equity financing, capital contributions, borrowings, and intra-group transactions are excluded. Revenue denominated in other currencies shall be converted into United States dollars using a recognised annual-average exchange rate.
 
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
+**“Threshold”** means Annual Revenue of one million United States dollars (USD 1,000,000).
 
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
+## 2. Grant of Copyright License
 
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
+Subject to the conditions of this License, including Section 5, the Licensor grants You a perpetual, worldwide, non-exclusive, royalty-free license under its applicable copyright and other licensable intellectual property rights to access, use, reproduce, modify, prepare Derivative Works of, publicly display, and distribute the Work and Derivative Works.
 
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
+These permissions are subject to the termination provisions of Section 11.
 
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
+## 3. Grant of Patent License
 
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
+Subject to the conditions of this License, including Section 5, the Licensor grants You a perpetual, worldwide, non-exclusive, royalty-free patent license covering patent claims controlled by the Licensor that are necessarily infringed through authorised use, reproduction, modification, or distribution of the Work.
 
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
+If You initiate patent litigation alleging that the Work infringes a patent, the patent rights granted to You under this License for that Work shall terminate upon commencement of such litigation.
 
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
+## 4. Redistribution
 
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
+You may distribute the Work and Derivative Works, with or without modifications, in any medium, provided that:
 
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
+(a) You provide recipients with a copy of this License and any applicable upstream licenses.
 
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
+(b) You retain relevant copyright, patent, trademark, licensing, and attribution notices.
 
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
+(c) You prominently identify modifications made to the Work.
 
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
+(d) You preserve applicable attribution notices contained in any accompanying NOTICE file.
 
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
+(e) You do not impose terms that remove or conflict with the conditions applicable to materials governed by this License.
 
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
+You may retain ownership of Your independently created modifications and distribute them under additional terms, subject to the continued applicability of this License to covered materials.
 
-   END OF TERMS AND CONDITIONS
+Nothing in this License requires You to disclose proprietary modifications, training data, or application source code.
 
-   APPENDIX: How to apply the Apache License to your work.
+Hosting or mirroring the Work solely for free download is permitted regardless of the hosting provider's Annual Revenue, provided that the requirements of this Section are satisfied.
 
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "[]"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
+## 5. Commercial Use Limitation
 
-   Copyright [yyyy] [name of copyright owner]
+(a) Commercial Use of the Work and Derivative Works is permitted without licensing fees where Your Annual Revenue is below the Threshold.
 
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
+(b) If Your Annual Revenue equals or exceeds the Threshold, You must obtain a separate written commercial license from the Licensor before undertaking Commercial Use, except as provided below.
 
-       http://www.apache.org/licenses/LICENSE-2.0
+(c) The Threshold shall apply to the Legal Entity as a whole, irrespective of whether revenue is directly attributable to the Work or Derivative Works.
 
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
+(d) Personal use, education, non-commercial use, scientific research, benchmarking, and evaluation that does not constitute operational commercial deployment are permitted regardless of Annual Revenue.
+
+(e) If You were previously eligible for free Commercial Use and subsequently reach or exceed the Threshold through ordinary business growth, You may continue Your existing Commercial Use for ninety (90) days following the end of the relevant financial year. You must obtain a commercial license or discontinue Commercial Use before this period expires.
+
+(f) You are responsible for determining Your eligibility under this Section. Where the Licensor has reasonable grounds to believe that Commercial Use is not authorised, the Licensor may request written confirmation of Your eligibility.
+
+(g) You shall not circumvent the Threshold through subsidiaries, intermediaries, contractors, or other arrangements intended to avoid the requirements of this License. Commercial deployments operated on behalf of an otherwise ineligible Legal Entity must be covered by an appropriate commercial license.
+
+Commercial licensing enquiries may be directed to build@compactintelligence.in.
+
+## 6. Ownership and Outputs
+
+The Licensor retains its applicable intellectual property rights in the Work.
+
+You retain Your applicable intellectual property rights in independently created modifications, contributions, and applications, subject to underlying rights in the Work.
+
+The Licensor does not claim ownership of outputs generated through authorised use of the Work or Derivative Works solely because those outputs were generated by the model.
+
+Persons who merely use an application or service powered by the Work, without independently operating or distributing the Work, are not required to obtain a separate model license solely for such use.
+
+## 7. Upstream Licenses
+
+The Work may incorporate materials distributed under third-party licenses, including the Apache License, Version 2.0.
+
+Such materials remain subject to their applicable upstream licenses. Nothing in this License restricts, revokes, or otherwise modifies rights independently granted under those licenses.
+
+The conditions of this License apply only to materials and rights that the Licensor is legally entitled to license, including the modified Work as a whole to the extent permitted by applicable law.
+
+Where this License conflicts with an applicable upstream license concerning independently licensed materials, the upstream license shall govern those materials.
+
+## 8. Trademarks
+
+This License does not grant permission to use the Licensor's trademarks, trade names, logos, or product names, except for reasonable factual identification of the origin of the Work and reproduction of applicable attribution notices.
+
+You may not represent or imply endorsement, sponsorship, or affiliation with the Licensor without prior written permission.
+
+## 9. Disclaimer of Warranty
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE WORK IS PROVIDED “AS IS” AND WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, ACCURACY, RELIABILITY, AND NON-INFRINGEMENT.
+
+You are solely responsible for determining the suitability of the Work for Your intended purposes and assume the risks associated with its use, modification, deployment, and distribution.
+
+## 10. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE LICENSOR AND ITS CONTRIBUTORS SHALL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES ARISING FROM THIS LICENSE OR THE USE OF, OR INABILITY TO USE, THE WORK, REGARDLESS OF THE LEGAL BASIS OF SUCH LIABILITY.
+
+Nothing in this License excludes or limits liability that cannot lawfully be excluded or limited.
+
+## 11. Termination
+
+The Licensor may terminate the rights granted under this License if You materially breach its conditions and fail to remedy such breach within thirty (30) days of receiving written notice.
+
+The Licensor may terminate such rights immediately in cases of deliberate material misrepresentation or repeated material breach, to the extent permitted by applicable law.
+
+A remedy period does not independently authorise Commercial Use that is otherwise prohibited under Section 5.
+
+Upon termination, You must cease exercising the terminated rights and discontinue use and distribution of affected materials to the extent required by applicable law.
+
+Termination shall not affect independently granted upstream rights or the rights of downstream recipients who remain compliant with their applicable licenses.
+
+If any provision of this License is determined to be unenforceable, the remaining provisions shall continue in effect to the extent permitted by applicable law.
+
+**END OF TERMS AND CONDITIONS**
