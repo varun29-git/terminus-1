@@ -84,3 +84,30 @@ mlx_lm.convert \
 To ship this in `mlx-lm` itself, open a PR to
 [`ml-explore/mlx-lm`](https://github.com/ml-explore/mlx-lm) adding
 `mlx_lm/models/spark2_5.py`. The file in this directory is the candidate.
+
+## Quantised builds
+
+Published as separate repos, because `mlx_lm`'s loader calls
+`snapshot_download(repo_id)` and returns the repo root — it has no subfolder
+parameter. Putting quants in subdirectories would make
+`--model compactintelligence-ai/Terminus-1-MLX` download all 6 GB and load the
+BF16 weights.
+
+| Repo | Size | Peak memory | Generation (M2) |
+|---|---:|---:|---:|
+| `Terminus-1-MLX-4bit` | 917 MB | 1.06 GB | ~38 tok/s |
+| `Terminus-1-MLX-8bit` | 1.7 GB | 1.92 GB | ~40 tok/s |
+| `Terminus-1-MLX` (BF16) | 3.4 GB | 3.5 GB | ~22 tok/s |
+
+Convert with:
+
+```bash
+mlx_lm.convert --hf-path <bf16-dir> --mlx-path ./out -q --q-bits 4
+```
+
+`-q` is required; `--q-bits` alone is silently ignored and produces an
+unquantised copy.
+
+Both builds pass the identity check ("I'm Terminus 1, an AI assistant developed
+by Compact Intelligence") under greedy decoding. They are quantised, not
+bit-identical to BF16.
