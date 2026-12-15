@@ -1,39 +1,64 @@
 # LM Studio catalog submission
 
-LM Studio's model catalog is curated. The GGUF files are already on Hugging
-Face, so the submission is a metadata form, not an upload.
+**Published:** https://lmstudio.ai/hobermallow/terminus-1 (Revision 1)
 
-## Prerequisites
+The model is on the LM Studio Hub and installable with:
 
-- GGUF repo: https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF
-- Model card: https://huggingface.co/compactintelligence-ai/Terminus-1
-- License: Compact Open Model License v1.0
+```bash
+lms get hobermallow/terminus-1
+```
 
-## Submission fields
+## How it was published
 
-| Field | Value |
-|---|---|
-| Model name | Terminus 1 |
-| Publisher | Compact Intelligence |
-| Architecture | `spark2_5` |
-| Quantizations | Q4_0, Q4_K_M, Q8_0 |
-| Context length | 32768 |
-| Languages | en, hi, bn, ta, te, mr, gu, kn |
-| License | Compact Open Model License v1.0 |
-| Repo | `compactintelligence-ai/Terminus-1-GGUF` |
-| Description | 1.7B dense multilingual model for English and eight Indic languages. Identity-tuned release with hybrid sliding/full attention and a 65,536-token vocabulary. |
+LM Studio's modern path is the Hub (`lms push`), not the archived
+`lmstudio-ai/model-catalog` repo.
 
-## Steps
+1. Install the LM Studio app (the `lms` CLI needs it running):
 
-1. Open the LM Studio community catalog submission form
-   (linked from https://lmstudio.ai/models).
-2. Submit the GGUF repo URL and the fields above.
-3. LM Studio staff review the license and weights.
-4. Once listed, users install with one click.
+   ```bash
+   brew install --cask lm-studio
+   open "/Applications/LM Studio.app"
+   ```
 
-## Until listed
+2. Sign in:
 
-Users can install manually:
+   ```bash
+   lms login
+   # open the printed https://lmstudio.ai/pairing?code=... URL
+   ```
+
+3. Create a `model.yaml`:
+
+   ```yaml
+   model: hobermallow/terminus-1
+   base:
+     - key: compactintelligence-ai/Terminus-1-GGUF
+       sources:
+         - type: huggingface
+           user: compactintelligence-ai
+           repo: Terminus-1-GGUF
+   metadataOverrides:
+     domain: llm
+     architectures:
+       - spark2_5
+     compatibilityTypes:
+       - gguf
+     paramsStrings:
+       - 1.7B
+     contextLengths:
+       - 32768
+     vision: false
+     reasoning: true
+     trainedForToolUse: false
+   ```
+
+4. Push:
+
+   ```bash
+   lms push -y
+   ```
+
+## Manual install (until the Hub listing is indexed)
 
 ```bash
 mkdir -p ~/.lmstudio/models/compactintelligence/terminus-1
