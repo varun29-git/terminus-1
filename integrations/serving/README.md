@@ -23,8 +23,8 @@ target shape for a future plugin, not as instructions.
 | Path | Command | Verified |
 |---|---|---|
 | Ollama | `ollama run varundaiyame/terminus-1` | yes |
-| llama.cpp | `llama-cli -m Terminus-1-Q4_K_M.gguf` | yes, 70 tok/s on Apple Silicon |
-| MLX | `mlx_lm.generate --model compactintelligence-ai/Terminus-1-MLX` | yes, ~22 tok/s |
+| llama.cpp | `llama-cli -m Terminus-1-Q4_K_M.gguf` | yes |
+| MLX | `mlx_lm.generate --model compactintelligence-ai/Terminus-1-MLX` | yes |
 | transformers | `AutoModelForCausalLM.from_pretrained(..., trust_remote_code=True)` | yes |
 | ONNX Runtime | `Terminus-1-ONNX` | yes, forward pass only |
 

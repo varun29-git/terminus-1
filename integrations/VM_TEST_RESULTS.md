@@ -8,7 +8,7 @@ in `us-west-2`, account `980222010108` (Compact Intelligence). Instance
 
 | Integration | Result | Evidence |
 |---|---|---|
-| **llama.cpp** | ✅ works | built from source, Q4_K_M, 7.7 tok/s, correct identity |
+| **llama.cpp** | ✅ works | built from source, Q4_K_M, correct identity |
 | **Ollama** | ✅ works | `ollama create` from GGUF, correct identity |
 | **llama-cpp-python** | ✅ works | 0.3.38, correct identity |
 | **transformers** | ✅ works | 5.19.0 + torch 2.15.0 CPU, correct identity |

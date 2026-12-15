@@ -61,7 +61,7 @@ print(generate(model, tok, prompt=prompt, max_tokens=128))
 
 - Correct identity in English and Hindi.
 - Thinking mode works.
-- ~22 tok/s on Apple Silicon GPU (Metal).
+- Runs on Apple Silicon GPU (Metal).
 
 ## License
 

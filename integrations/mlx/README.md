@@ -11,7 +11,7 @@ port adds a model file to `mlx-lm` and converts the weights.
 | `spark2_5.py` model file | ✅ written, forward + cache verified |
 | Weight conversion | ✅ `mlx_lm.convert` renames `model.embedding` → `model.embed_tokens` |
 | Inference | ✅ correct identity: "I'm Terminus 1, an AI assistant developed by Compact Intelligence." |
-| Speed | ✅ ~22 tok/s on Apple Silicon GPU (Metal), 64 tokens in 2.9 s |
+| Speed | ✅ runs on Apple Silicon GPU (Metal) |
 
 ## Install
 
@@ -93,11 +93,11 @@ parameter. Putting quants in subdirectories would make
 `--model compactintelligence-ai/Terminus-1-MLX` download all 6 GB and load the
 BF16 weights.
 
-| Repo | Size | Peak memory | Generation (M2) |
-|---|---:|---:|---:|
-| `Terminus-1-MLX-4bit` | 917 MB | 1.06 GB | ~38 tok/s |
-| `Terminus-1-MLX-8bit` | 1.7 GB | 1.92 GB | ~40 tok/s |
-| `Terminus-1-MLX` (BF16) | 3.4 GB | 3.5 GB | ~22 tok/s |
+| Repo | Size | Peak memory |
+|---|---:|---:|
+| `Terminus-1-MLX-4bit` | 917 MB | 1.06 GB |
+| `Terminus-1-MLX-8bit` | 1.7 GB | 1.92 GB |
+| `Terminus-1-MLX` (BF16) | 3.4 GB | 3.5 GB |
 
 Convert with:
 

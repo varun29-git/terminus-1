@@ -34,12 +34,12 @@ code and docs go to GitHub.
 
 | Runtime | Status |
 |---|---|
-| llama.cpp | ✅ tested, 70 tok/s, correct identity |
+| llama.cpp | ✅ tested, correct identity |
 | llama-cpp-python | ✅ tested, correct identity |
 | Unsloth | ✅ load + inference + LoRA (0.34% trainable) |
 | transformers | ✅ BF16 loads with `trust_remote_code=True` |
 | vLLM / SGLang / TGI | ⛔ architecture not in their registries |
-| MLX (Apple Silicon) | ✅ ported, ~22 tok/s, English + Hindi + thinking verified |
+| MLX (Apple Silicon) | ✅ ported, English + Hindi + thinking verified |
 | Ollama / LM Studio / Jan / KoboldCpp / llamafile / GPT4All / Open WebUI | ✅ quickstarts ready |
 
 ## Integrations
