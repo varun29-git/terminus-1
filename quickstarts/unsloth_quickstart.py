@@ -11,9 +11,14 @@ Verified on Unsloth 2026.12.8 (CPU fallback):
     Fine-tuning works through standard PEFT; Unsloth's fused kernels do
     not apply until `Spark2_5` is registered (see the note at the bottom).
 
-Install:
+Install (Python >= 3.10 required):
     pip install "unsloth[cu121] @ git+https://github.com/unslothai/unsloth.git"
     pip install --no-deps trl peft accelerate bitsandbytes
+    pip install "transformers==5.19.0"
+
+The transformers pin matters: 4.x cannot load the `TokenizersBackend`
+tokenizer, and 5.27.x loads the model but generates garbage. 5.19.0 is the
+verified version.
 """
 from unsloth import FastLanguageModel
 

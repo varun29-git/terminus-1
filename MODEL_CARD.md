@@ -44,7 +44,13 @@ Terminus 1 is an open-weight multilingual language model developed by Compact In
 
 ### Transformers
 
-The repository includes custom model code. Review it before enabling remote-code execution and use a compatible Transformers environment.
+The repository includes custom model code. Review it before enabling remote-code execution.
+
+**Requirements:** Python ≥ 3.10 and `transformers==5.19.0`. Transformers 4.x cannot load the `TokenizersBackend` tokenizer; 5.27.x loads the model but generates garbage. 5.19.0 is the verified version.
+
+```bash
+pip install "transformers==5.19.0" torch accelerate safetensors
+```
 
 ```python
 from transformers import AutoTokenizer, AutoModelForCausalLM

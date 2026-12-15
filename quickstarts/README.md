@@ -14,6 +14,23 @@ runtimes.
 The GGUF files embed the chat template, so the runtimes below pick up the
 `<|System|>…<|User|>…<|Bot|>` format automatically.
 
+## Requirements (transformers path)
+
+The BF16 path needs **Python ≥ 3.10** and **`transformers==5.19.0`**:
+
+```bash
+pip install -r requirements/transformers.txt
+```
+
+| Version | Result |
+|---|---|
+| transformers 4.x | tokenizer fails (`TokenizersBackend` missing) |
+| transformers 5.27.x | loads but generates garbage (`IIII…`) |
+| **transformers 5.19.0** | **verified correct** |
+
+The GGUF path (llama.cpp, Ollama, llama-cpp-python) has no Python version
+constraint.
+
 ---
 
 ## llama.cpp

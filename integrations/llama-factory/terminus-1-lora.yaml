@@ -5,6 +5,16 @@
 #
 #   llamafactory-cli train terminus-1-lora.yaml
 #
+# Requirements:
+#   * Python >= 3.10
+#   * LLaMA-Factory 0.9.5
+#   * Remove the optional `kernels` package after install:
+#       pip uninstall -y kernels
+#     Otherwise `llamafactory-cli` fails with
+#     "Either a revision or a version must be specified."
+#   * Use a dedicated venv: LLaMA-Factory downgrades transformers/torch and
+#     breaks Axolotl.
+#
 # Adjust `dataset` to your own data. The example uses a chat-format dataset.
 
 model_name_or_path: compactintelligence-ai/Terminus-1

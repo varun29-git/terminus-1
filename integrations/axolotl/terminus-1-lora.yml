@@ -7,6 +7,13 @@
 #
 #   axolotl train terminus-1-lora.yml
 #
+# Requirements:
+#   * Python >= 3.10
+#   * transformers==5.19.0 (4.x cannot load the tokenizer; 5.27.x generates
+#     garbage). Axolotl 0.19.0 pins transformers==5.16.1, which also works.
+#   * Use a dedicated venv: LLaMA-Factory downgrades transformers/torch and
+#     breaks Axolotl.
+#
 # Adjust `datasets` to your own data. The example uses a chat-format dataset.
 
 base_model: compactintelligence-ai/Terminus-1

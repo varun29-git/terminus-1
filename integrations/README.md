@@ -60,3 +60,16 @@ llama.cpp family needs `trust_remote_code` or a conversion.
 |---|---|
 | HF Space demo | Gradio Spaces need a paid plan (PRO/Team) |
 | GitHub org | token lacks `admin:org`; repo is under `varun29-git` |
+
+## Troubleshooting
+
+See [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md) for the issues found on a
+fresh Linux VM and their fixes. The most important:
+
+- **`transformers==5.19.0`** is required. 4.x cannot load the tokenizer;
+  5.27.x generates garbage.
+- **Python ≥ 3.10** is required.
+- **LLaMA-Factory** needs `pip uninstall -y kernels`.
+- **Axolotl and LLaMA-Factory** need separate venvs.
+
+See [`VM_TEST_RESULTS.md`](VM_TEST_RESULTS.md) for the full test matrix.
