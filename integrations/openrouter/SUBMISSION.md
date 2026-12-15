@@ -16,8 +16,12 @@ accepts a custom model upload.
 | Replicate | yes (Cog) | slower cold start |
 
 All of them accept a Hugging Face repo or a safetensors upload. Terminus 1
-needs `trust_remote_code` because of the custom `Spark2_5` architecture;
-confirm the provider supports it before uploading.
+needs `trust_remote_code` because of the custom `Spark2_5` architecture, and
+**most serverless providers only support a fixed set of architectures** — they
+will reject an unknown one the same way vLLM does. Confirm with the provider
+that they can load a custom `trust_remote_code` architecture *before* paying
+for an upload. If none can, OpenRouter listing is blocked until a provider
+adds `Spark2_5` support.
 
 ## Step 2 — deploy
 

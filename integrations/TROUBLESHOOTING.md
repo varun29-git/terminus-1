@@ -94,13 +94,16 @@ Ollama / llama.cpp on Linux. The GGUF is identical.
 
 ## vLLM / SGLang / TGI
 
-**Symptom:** the server fails to start or OOMs on a CPU VM.
+**Symptom:** `Model architectures ['Spark2_5ForCausalLM'] are not supported for now.`
 
-**Cause:** these are GPU serving frameworks. A 4 GB CPU VM cannot serve the
-model.
+**Cause:** the architecture is not in any of these servers' model registries.
+`--trust-remote-code` does not help — it only covers config and tokenizer
+loading, not architecture registration. This is not a GPU or memory problem, so
+a bigger instance will not fix it.
 
-**Fix:** use a GPU instance (L4/A10G or larger). The commands in
-`integrations/serving/README.md` are correct; they need a GPU.
+**Fix:** use llama.cpp's server (`llama-server -m Terminus-1-Q4_K_M.gguf`) for
+an OpenAI-compatible API, or Ollama. Serving through vLLM needs an out-of-tree
+plugin; see `integrations/serving/README.md`.
 
 ## MLX
 

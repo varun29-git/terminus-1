@@ -6,14 +6,12 @@ server and they work without code changes.
 ## Start a server
 
 ```bash
-# vLLM (recommended for tool use)
-vllm serve compactintelligence-ai/Terminus-1 \
-  --trust-remote-code --dtype bfloat16 --port 8000 \
-  --max-model-len 32768
-
-# or llama.cpp
+# llama.cpp — the only OpenAI-compatible server that works today
 llama-server -m Terminus-1-Q4_K_M.gguf --port 8000 -c 32768
 ```
+
+vLLM, SGLang and TGI cannot load the `Spark2_5` architecture (see
+`../serving/README.md`), so do not use them here.
 
 ## Cline (VS Code)
 
@@ -39,7 +37,7 @@ aider --openai-api-base http://localhost:8000/v1 \
 
 ## Notes
 
-- Tool calling depends on the server's chat template. vLLM applies the
-  model's `chat_template.jinja`; verify tool calls before relying on them.
+- Tool calling depends on the server's chat template. `llama-server` applies
+  the model's `chat_template.jinja`; verify tool calls before relying on them.
 - Terminus 1 was not trained for agentic tool use in this release. Treat
   tool-calling results as experimental.

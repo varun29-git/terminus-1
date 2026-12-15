@@ -1,23 +1,46 @@
 # Hugging Face Inference Endpoints
 
-Deploy Terminus 1 as a managed endpoint on Hugging Face. This is the
-one-click hosted path for developers who do not want to run a GPU.
+**Status: the managed TGI/vLLM containers will not load this model.**
 
-## Prerequisites
+HF Inference Endpoints run TGI or vLLM under the hood. Both require the
+architecture to be in their own registry, and neither has `Spark2_5ForCausalLM`
+(see `../serving/README.md`). Setting `trust_remote_code` does not change that —
+it only covers config and tokenizer loading.
 
-- A Hugging Face account with billing enabled.
-- The model repo: `compactintelligence-ai/Terminus-1`.
+So the "one-click hosted path" does not exist for Terminus 1 today.
 
-## Create the endpoint
+## What does work
+
+### Option A — custom container (works today)
+
+Deploy a **custom container** that runs `llama-server` over the GGUF. This is
+the only managed-endpoint path that works without new code.
 
 1. Open https://endpoints.huggingface.co/new.
-2. Model repository: `compactintelligence-ai/Terminus-1`.
-3. Task: **Text Generation**.
-4. Hardware: **NVIDIA L4** (24 GB) or **A10G** (24 GB). Do not use H100.
-5. Container: **Text Generation Inference (TGI)** or **vLLM**.
-6. Set `trust_remote_code` to **true** (the custom `Spark2_5` architecture).
-7. Max input length: 32768. Max output length: 8192.
-8. Create the endpoint.
+2. Choose **Custom container** (not the TGI/vLLM task containers).
+3. Image: any image with `llama.cpp` built, or build one:
+
+   ```dockerfile
+   FROM ghcr.io/ggerganov/llama.cpp:server
+   RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+   RUN curl -L -o /models/Terminus-1-Q4_K_M.gguf \
+     https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF/resolve/main/Terminus-1-Q4_K_M.gguf
+   ENV LLAMA_ARG_MODEL=/models/Terminus-1-Q4_K_M.gguf
+   ENV LLAMA_ARG_CTX_SIZE=32768
+   ENV LLAMA_ARG_HOST=0.0.0.0
+   ENV LLAMA_ARG_PORT=80
+   ```
+
+4. Hardware: **CPU** is enough for a 1.7B Q4_K_M; an **L4** (24 GB) if you want
+   throughput. Do not use H100.
+5. Health check path: `/health`.
+
+The container exposes `/v1/chat/completions`, so the call below works.
+
+### Option B — self-host
+
+`llama-server` on any small VM, or Ollama. Cheaper than a managed endpoint for
+a 1.7B model, and it is what the published Ollama tag already gives you.
 
 ## Call it
 
@@ -26,22 +49,16 @@ curl https://<endpoint>.endpoints.huggingface.cloud/v1/chat/completions \
   -H "Authorization: Bearer $HF_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "tgi",
+    "model": "terminus-1",
     "messages": [{"role": "user", "content": "Who are you?"}],
-    "max_tokens": 128
+    "max_tokens": 256
   }'
 ```
 
-## Notes
+## Do not
 
-- The custom architecture needs `trust_remote_code`. Confirm the container
-  supports it before creating the endpoint.
-- L4/A10G fit the 1.7B BF16 model with room for a 32k context.
-- For higher throughput, use vLLM with `--dtype bfloat16`.
-- Endpoints bill by the hour; scale to zero when idle if the plan allows.
-
-## Alternative: Inference Providers
-
-If a managed endpoint is too expensive, route through a serverless provider
-(Together, Fireworks, Novita, Hyperbolic) that accepts a custom model upload.
-See `integrations/openrouter/SUBMISSION.md` for the provider list.
+- Do not select the **Text Generation Inference** or **vLLM** task containers.
+  They will fail at model load with
+  `Model architectures ['Spark2_5ForCausalLM'] are not supported for now.`
+- Do not claim managed-endpoint support in the model card until Option A has
+  actually been deployed and called once.

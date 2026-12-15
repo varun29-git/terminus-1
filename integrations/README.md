@@ -1,8 +1,10 @@
 # Terminus 1 integrations
 
 Configs and submission docs for the platforms Terminus 1 supports. The model
-uses the custom `Spark2_5ForCausalLM` architecture, so anything outside the
-llama.cpp family needs `trust_remote_code` or a conversion.
+uses the custom `Spark2_5ForCausalLM` architecture. That matters more than
+`trust_remote_code` suggests: transformers can load it, but **vLLM, SGLang and
+TGI cannot**, because they require the architecture in their own registry.
+The llama.cpp family (GGUF) and MLX are the paths that work end to end.
 
 ## Local inference
 
@@ -37,10 +39,11 @@ llama.cpp family needs `trust_remote_code` or a conversion.
 
 | Platform | Path | Status |
 |---|---|---|
-| vLLM | `integrations/serving/` | ✅ command |
-| SGLang | `integrations/serving/` | ✅ command |
-| TGI | `integrations/serving/` | ✅ command |
-| HF Inference Endpoints | `integrations/hf-endpoints/` | ✅ doc |
+| vLLM | `integrations/serving/` | ⛔ arch not in registry |
+| SGLang | `integrations/serving/` | ⛔ arch not in registry |
+| TGI | `integrations/serving/` | ⛔ arch not in registry |
+| llama.cpp server | `integrations/serving/` | ✅ OpenAI-compatible, works |
+| HF Inference Endpoints | `integrations/hf-endpoints/` | ⚠️ custom container only |
 
 ## Distribution
 
@@ -49,17 +52,22 @@ llama.cpp family needs `trust_remote_code` or a conversion.
 | Hugging Face | `huggingface.co/compactintelligence-ai/Terminus-1` | ✅ live |
 | HF GGUF | `huggingface.co/compactintelligence-ai/Terminus-1-GGUF` | ✅ live |
 | HF MLX | `huggingface.co/compactintelligence-ai/Terminus-1-MLX` | ✅ live |
-| Ollama library | `quickstarts/ollama_library.md` | ✅ doc |
-| LM Studio catalog | `integrations/lmstudio/` | ✅ doc |
-| OpenRouter | `integrations/openrouter/` | ✅ doc |
-| Leaderboards | `integrations/leaderboards/` | ✅ doc |
+| HF ONNX | `huggingface.co/compactintelligence-ai/Terminus-1-ONNX` | ✅ live, verified |
+| Ollama | `ollama.com/varundaiyame/terminus-1` | ✅ live |
+| Ollama library | `quickstarts/ollama_library.md` | ⏳ issue 20528 open |
+| LM Studio | `lmstudio.ai/hobermallow/terminus-1` | ✅ live |
+| OpenRouter | `integrations/openrouter/` | ⚠️ needs a provider that loads the arch |
+| Leaderboards | `integrations/leaderboards/` | ⚠️ 3 of 5 dead; IndicLLMs email ready |
 
 ## Blocked
 
 | Platform | Blocker |
 |---|---|
-| HF Space demo | Gradio Spaces need a paid plan (PRO/Team) |
+| vLLM / SGLang / TGI | architecture not in their registries; needs an out-of-tree plugin |
+| AWQ / GPTQ | pointless until a server can load the arch |
+| HF Space under the org | Docker Spaces need a Team plan; runs under `Salvor-Hardin` |
 | GitHub org | token lacks `admin:org`; repo is under `varun29-git` |
+| LMSYS / Artificial Analysis | need a hosted OpenAI-compatible endpoint |
 
 ## Troubleshooting
 

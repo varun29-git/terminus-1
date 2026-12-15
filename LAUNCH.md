@@ -37,7 +37,8 @@ code and docs go to GitHub.
 | llama.cpp | ✅ tested, 70 tok/s, correct identity |
 | llama-cpp-python | ✅ tested, correct identity |
 | Unsloth | ✅ load + inference + LoRA (0.34% trainable) |
-| transformers / vLLM | ✅ BF16 loads with `trust_remote_code=True` |
+| transformers | ✅ BF16 loads with `trust_remote_code=True` |
+| vLLM / SGLang / TGI | ⛔ architecture not in their registries |
 | MLX (Apple Silicon) | ✅ ported, ~22 tok/s, English + Hindi + thinking verified |
 | Ollama / LM Studio / Jan / KoboldCpp / llamafile / GPT4All / Open WebUI | ✅ quickstarts ready |
 
@@ -58,8 +59,9 @@ Configs and submission docs live in `release/integrations/`.
 | OpenRouter | `integrations/openrouter/SUBMISSION.md` | ✅ doc |
 | Leaderboards | `integrations/leaderboards/SUBMISSION.md` | ✅ doc |
 | Docker Model Runner | `integrations/docker-model-runner/README.md` | ✅ doc |
-| HF Inference Endpoints | `integrations/hf-endpoints/README.md` | ✅ doc |
-| vLLM / SGLang / TGI | `integrations/serving/README.md` | ✅ doc |
+| HF Inference Endpoints | `integrations/hf-endpoints/README.md` | ⚠️ custom container only |
+| vLLM / SGLang / TGI | `integrations/serving/README.md` | ⛔ blocked, arch unsupported |
+| ONNX | `huggingface.co/compactintelligence-ai/Terminus-1-ONNX` | ✅ live, verified |
 
 ## Day 0 sequence
 

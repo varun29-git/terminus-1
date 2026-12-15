@@ -134,13 +134,19 @@ out = model.generate(**inputs, max_new_tokens=256, do_sample=False)
 print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
-## vLLM (BF16, high throughput)
+## OpenAI-compatible server (llama.cpp)
+
+vLLM, SGLang and TGI do **not** support the `Spark2_5` architecture — they
+reject it with `Model architectures [...] are not supported for now`, and
+`--trust-remote-code` does not change that. Use llama.cpp's server instead:
 
 ```bash
-vllm serve compactintelligence-ai/terminus-1 \
-  --trust-remote-code --dtype bfloat16 \
-  --max-model-len 32768 --port 8000
+llama-server -m Terminus-1-Q4_K_M.gguf \
+  --host 0.0.0.0 --port 8000 -c 32768
 ```
+
+That exposes `/v1/chat/completions`. See `../integrations/serving/README.md`
+for what a vLLM plugin would require.
 
 ## llama-cpp-python
 
@@ -161,7 +167,7 @@ print(out["choices"][0]["message"]["content"])
 
 - **Thinking mode.** The GGUF chat template defaults to non-thinking. For
   thinking, prepend the reasoning instruction the template expects, or use
-  the transformers/vLLM path with `enable_thinking=True`.
+  the transformers path with `enable_thinking=True`.
 - **Quantization quality.** Q4_K_M is the recommended default. Q4_0 is
   smaller but loses more on reasoning; Q8_0 is near-lossless.
 - **Context.** Trained at 32k. Set `num_ctx`/`n_ctx` to 8192–32768 depending
