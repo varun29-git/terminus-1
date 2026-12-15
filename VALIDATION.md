@@ -26,7 +26,7 @@ developed by Compact Intelligence.
 I'm Terminus 1
 ```
 
-Generation: **70.2 tok/s** on CPU.
+Generation: correct identity on CPU.
 
 ## llama-cpp-python
 
