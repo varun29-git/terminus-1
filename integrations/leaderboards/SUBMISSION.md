@@ -1,67 +1,70 @@
-# Leaderboard submissions
+# Leaderboard submissions — status
 
-Terminus 1 has full-set scores for the suites below. Submit the model and the
-scores; each leaderboard has its own prompt format and parser, so the numbers
-may differ from the internal measurements.
+Checked 15 Dec 2026. Three of the five leaderboards originally listed are no
+longer submittable; the two that are need a channel this repo cannot drive
+directly (email, or a hosted OpenAI-compatible endpoint).
 
-## Open LLM Leaderboard (Hugging Face)
+| Leaderboard | Status | Why |
+|---|---|---|
+| Open LLM Leaderboard (HF) | **Retired** | HF announced retirement in Space discussion #1135 ("It's been a wild ride, folks :)"). No submissions accepted. |
+| BhashaBench | **Dead** | `bhashabench.com` does not resolve (HTTP 000). |
+| MILU (AI4Bharat) | **Not a leaderboard** | `AI4Bharat/MILU` is an evaluation harness. No results table, no submission channel, no open issues. Run it and report the number yourself. |
+| IndicLLMs | **Live — email** | `indicllms.com/submit-a-model` → email `support@codersgenai.com`. They run every model locally through **Ollama**, which Terminus 1 already publishes. Draft below. |
+| LMSYS Chatbot Arena | **Live — needs endpoint** | Requires a public OpenAI-compatible endpoint. The HF Space is Gradio, not OpenAI-compatible. |
+| Artificial Analysis | **Live — contact form** | `artificialanalysis.ai/contact`. They evaluate models they can run; an endpoint helps. |
 
-- URL: https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard
-- Submit the model repo: `compactintelligence-ai/Terminus-1`
-- The leaderboard runs its own harness. It needs `trust_remote_code` support;
-  check that the Space accepts custom architectures before submitting.
-- Suites: IFEval, BBH, MATH, GPQA, MUSR, MMLU-Pro.
+## IndicLLMs — ready to send
 
-## LMSYS Chatbot Arena
+**To:** support@codersgenai.com
+**Subject:** Model submission: Terminus 1 (1.7B, 8 Indic languages)
 
-- URL: https://chat.lmsys.org
-- Submit via the "Add model" form.
-- Needs an OpenAI-compatible endpoint. Host Terminus 1 on vLLM and provide the
-  URL, or ask LMSYS to host it.
-- Arena is human preference, not benchmark accuracy.
+```
+Hello,
 
-## Artificial Analysis
+I would like to submit Terminus 1 for the Indic LLM Leaderboard.
 
-- URL: https://artificialanalysis.ai
-- Submit the model and an endpoint. They run their own speed and quality
-  suite.
+Model: Terminus 1
+Maker: Compact Intelligence
+Parameters: 1.7B
+Context: 32,768 tokens
+Languages: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
+Gujarati, plus English
+Modes: thinking and non-thinking
+License: Compact Open Model License v1.0 (permits evaluation and publishing
+results)
 
-## IndicLLMS
+Links
+- Hugging Face (BF16): https://huggingface.co/compactintelligence-ai/Terminus-1
+- GGUF: https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF
+- Ollama: https://ollama.com/varundaiyame/terminus-1
+- Recommended quantisation: Q4_K_M (GGUF), or the Ollama tag above
+- Chat template: standard, shipped in tokenizer_config.json
+- Website: https://github.com/varun29-git/terminus-1
 
-- URL: https://indicllms.com
-- Email submission with MILU and Indic-MMLU-Pro scores.
-- This is the most relevant leaderboard for the Indic story.
+Internal measurements (our prompts and caps, not yours — reported as internal):
+- MILU 45.9 non-thinking / 55.3 thinking
+- Indic-MMLU-Pro 34.7 / 45.6
+- Indic-ARC-Challenge 68.0 / 84.0
+- Belebele 65.9 / 74.2
+- Indic-GSM8K 67.7 / 76.0
 
-## MILU
+Please test the non-thinking mode; the thinking mode emits a reasoning block
+before the answer and may need a different parser.
 
-- URL: https://github.com/AI4Bharat/MILU
-- Submit the model card and the MILU score. The harness is public.
+Thank you,
+Compact Intelligence
+```
 
-## BhashaBench
+## LMSYS / Artificial Analysis — what unblocks them
 
-- Submit the model card and the BhashaBench score.
+Both want an OpenAI-compatible endpoint. Options, cheapest first:
 
-## AI4Bharat
+1. **HF Inference Endpoint** on `compactintelligence-ai/Terminus-1` — needs a
+   custom handler for `Spark2_5ForCausalLM`, billed hourly while running.
+2. **A small always-on VM** running vLLM — needs a GPU for vLLM, so not cheap.
+3. **Skip both.** Arena is human preference and needs sustained traffic to be
+   meaningful; a 1.7B model will not move the ranking.
 
-- Collaboration channel: https://ai4bharat.iitm.ac.in
-- Share the model card and the Indic benchmark results.
-
-## Scores to submit
-
-| Benchmark | Non-thinking | Thinking high |
-|---|---:|---:|
-| MILU | 45.9 | 55.3 |
-| Indic-MMLU-Pro | 34.7 | 45.6 |
-| Indic-ARC-Challenge | 68.0 | 84.0 |
-| Belebele | 65.9 | 74.2 |
-| English MMLU | 63.1 | 65.5 |
-| Indic-GSM8K | 67.7 | 76.0 |
-| GSM8K | 72.78 | 83.02 |
-| IFEval (strict) | 68.39 | 73.75 |
-| Indic-HumanEval | 45.47 | 60.54 |
-
-## Caveat
-
-These are internal measurements with the prompts and caps documented in the
-model card. Leaderboards use different prompts, caps, and parsers, so the
-submitted numbers may not match. Report the internal numbers as internal.
+Recommendation: send the IndicLLMs email (highest relevance, zero cost, they
+already run Ollama), and treat LMSYS/AA as optional until there is a hosted
+endpoint worth pointing at.
