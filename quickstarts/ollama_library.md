@@ -50,9 +50,9 @@ to their own namespace. The push is the submission.
 ## Getting into the official `library/` namespace
 
 The `ollama run terminus-1` (no namespace) form requires Ollama staff to add
-the model to the curated library. Submit a request with the model card and
-the published URL:
+the model to the curated library. The request is filed:
 
+- **Issue:** https://github.com/ollama/ollama/issues/20528
 - Model card: https://huggingface.co/compactintelligence-ai/Terminus-1
 - Published model: https://ollama.com/varundaiyame/terminus-1
 - License: Compact Open Model License v1.0
