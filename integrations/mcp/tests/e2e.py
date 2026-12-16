@@ -86,6 +86,28 @@ async def main() -> int:
             print("\n--- generate_test_data ---")
             print(await call("generate_test_data", locale="ta", kind="full_name", count=3, seed=7))
 
+            print("\n--- detect_pii ---")
+            print(await call(
+                "detect_pii",
+                text="Aadhaar २३४५ ६७८९ ०१२४, PAN ABCDE1234F, phone +91 98765 43210",
+            ))
+
+            print("\n--- redact_pii ---")
+            print(await call("redact_pii", text="Call +91 98765 43210 or email a@b.com"))
+
+            print("\n--- format_number ---")
+            for style in ("indian", "currency", "spoken"):
+                print(f"  {style}: {await call('format_number', value='1234567', style=style)}")
+
+            print("\n--- normalize_text ---")
+            print(await call("normalize_text", text="  क़ १२३  ", ascii_digits=True))
+
+            print("\n--- parse_address ---")
+            print(await call(
+                "parse_address",
+                text="Flat 4B, Sunrise Apartments, Near Andheri Station, Mumbai 400058",
+            ))
+
     return 0
 
 

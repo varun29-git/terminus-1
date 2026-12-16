@@ -2,14 +2,24 @@
 
 <!-- mcp-name: io.github.varun29-git/indic-mcp -->
 
-**The Indic language layer for AI agents.**
+**The missing standard library for Indic text.**
 
-Your coding agent writes your React app. It cannot tell you that your Hindi
-translation dropped a `{name}` placeholder, that your Tamil button label is
-2.8× too long, or that your Marathi plural is missing its `other` branch.
+Every language ecosystem has one: Unicode normalisation, collation, number
+formatting, PII detection. Indic languages don't. So Indian products ship with
+`100,000` instead of `1,00,000`, Aadhaar numbers that slip past every regex
+because they're written in Devanagari, and Hindi translations that silently
+drop a `{name}` placeholder.
 
-`indic-mcp` gives it that sense. Twelve tools across eight Indian languages,
-in the shape developers already understand: **LSP, but for human languages.**
+`indic-mcp` gives an AI agent that missing layer. **Eighteen tools, eight
+Indian languages, and only two of them need a model.**
+
+```
+$ detect_pii "Aadhaar २३४५ ६७८९ ०१२४, PAN ABCDE1234F, +91 98765 43210"
+
+aadhaar  २३४५ ६७८९ ०१२४   valid (Verhoeff)
+pan      ABCDE1234F
+phone    +91 98765 43210
+```
 
 ```
 $ validate_locale en.json hi.json
@@ -17,36 +27,31 @@ $ validate_locale en.json hi.json
 error    placeholder_missing    checkout.greeting   {name} dropped
 error    html_tag_mismatch      checkout.terms      <b> lost in translation
 error    script_mismatch        checkout.support    English text in a Hindi file
-error    missing_key            checkout.cancel     key absent
 warning  length_overflow        checkout.pay        2.4x base length
-warning  untranslated           checkout.support    identical to English
+warning  inconsistent_translation checkout.save     'Save' rendered two ways
 ```
-
-Six real defects, found in under a second, with no model and no network.
 
 ---
 
 ## Why this exists
 
-Every MCP server today wraps an external API — GitHub, Slack, Postgres. None of
-them give an agent a sense of **language correctness**. That gap is invisible
-until you ship to India, and then it is everywhere: dropped placeholders,
-broken plurals, text that overflows the button, English left in the Hindi file.
-
 India has 22 scheduled languages and roughly 600 million people who use a
 non-English language daily. Almost none of the software they use is tested in
-their language. The tooling gap is the reason.
+their language, and the tooling gap is the reason.
+
+The gap is not translation. Machine translation is solved well enough. The gap
+is everything *around* it: the text primitives, the compliance checks, the
+structural validation, the data extraction. Those are what make a product
+actually work in Hindi rather than merely display Hindi.
 
 ## The design principle
 
 **A validator that hallucinates is worse than no validator.**
 
-So the split is strict:
-
 | Layer | Does | Runs |
 |---|---|---|
-| **Deterministic** | detection, transliteration, validation, linting, test data | offline, instant, reproducible |
-| **Model** | translation, transcreation, explanation | needs an endpoint |
+| **Deterministic** (16 tools) | detection, transliteration, validation, linting, PII, numbers, addresses, normalisation | offline, instant, reproducible |
+| **Model** (2 tools) | translation, transcreation | needs an endpoint |
 
 Everything checkable is checked by code. The model is only asked to *generate*,
 never to *judge*. That is why a diagnostic here is either a real defect or a
@@ -65,8 +70,8 @@ cd terminus-1/integrations/mcp && pip install -e .
 
 Once published to PyPI, `uvx indic-mcp` will be the one-liner.
 
-The deterministic tools work immediately. For `translate`, `transcreate`,
-`explain` and `roundtrip_check`, point it at any OpenAI-compatible server:
+Sixteen tools work immediately. For `translate` and `transcreate`, point it at
+any OpenAI-compatible server:
 
 ```bash
 ollama serve                                    # default endpoint
@@ -99,41 +104,87 @@ claude mcp add indic -- uvx indic-mcp
 **Cursor** — `~/.cursor/mcp.json`
 
 ```json
-{
-  "mcpServers": {
-    "indic": { "command": "uvx", "args": ["indic-mcp"] }
-  }
-}
+{ "mcpServers": { "indic": { "command": "uvx", "args": ["indic-mcp"] } } }
 ```
 
 **VS Code** — `.vscode/mcp.json`
 
 ```json
-{
-  "servers": {
-    "indic": { "type": "stdio", "command": "uvx", "args": ["indic-mcp"] }
-  }
-}
+{ "servers": { "indic": { "type": "stdio", "command": "uvx", "args": ["indic-mcp"] } } }
 ```
 
 **Cline / Roo Code** — MCP Servers → Add → command `uvx`, args `indic-mcp`.
 
-## The 30-second demo
+---
 
-Point your agent at a repo with a half-finished translation and ask:
+## Use cases
 
-> *"Localise this app to Hindi and Tamil, then check it."*
+### Compliance — DPDP Act 2023
 
-The agent will:
+India's data protection law requires knowing where personal data lives. Indian
+identifiers are written in Indic scripts as often as Latin, and no regex
+catches `२३४५ ६७८९ ०१२४`.
 
-1. `audit_locales` — find every locale file, report coverage per language
-2. `translate` — fill the gaps
-3. `validate_locale` — return the diagnostics above
-4. `lint_i18n` — find `"Hello " + name`, `toLocaleDateString()`, hardcoded `₹`
-5. Fix what it found, then re-run until clean
+```
+detect_pii   → Aadhaar (Verhoeff-checked), PAN, GSTIN, IFSC, UPI,
+               phone, vehicle, email, card (Luhn-checked)
+redact_pii   → typed placeholders, so you can log categories without values
+```
 
-That loop is the product. It is the difference between "the agent wrote some
-Hindi" and "the agent shipped a correct Hindi build."
+### E-commerce and logistics
+
+Indian addresses have no field delimiters and Indian names don't follow
+First/Last. Both are parsed heuristically, and the tool reports what it could
+not place rather than inventing structure.
+
+```
+parse_address "Flat 4B, Sunrise Apts, Near Andheri Station, Andheri West, Mumbai 400058"
+  → pincode 400058 · city Mumbai · state Maharashtra
+    landmark Andheri Station · building Flat 4B, Sunrise Apts · area Andheri West
+```
+
+### Localisation
+
+The original use case, and still the deepest.
+
+```
+audit_locales        inventory locale files, report coverage per language
+validate_locale      12 diagnostic codes against a base locale
+check_consistency    the same English string rendered two different ways
+lint_i18n            "Hello " + name, toLocaleDateString(), hardcoded ₹
+```
+
+### Search and deduplication
+
+The same Hindi word can be encoded several ways and they do not compare equal.
+
+```
+normalize_text   fix precomposed nukta, strip zero-width joiners, collapse space
+transliterate    Devanagari ↔ Latin, ISO 15919 (नमस्ते ↔ namaste)
+slugify          ASCII slug for URLs (भारत → bharata)
+```
+
+### Money and numbers
+
+Western grouping reads as a bug to an Indian user.
+
+```
+format_number 1234567 --style indian    → 12,34,567
+format_number 1234567 --style currency  → ₹12,34,567
+format_number 1234567 --style spoken    → 12.35 lakh
+convert_digits १२३ --to ascii           → 123
+```
+
+### Testing
+
+Most i18n test suites use "John Doe" translated into the target script, which
+tests nothing: wrong length, wrong phonology, wrong name distribution.
+
+```
+generate_test_data ta full_name 5   → கார்த்திக் கிருஷ்ணன், பிரியா நடராஜன், …
+```
+
+---
 
 ## Tools
 
@@ -142,8 +193,8 @@ Hindi" and "the agent shipped a correct Hindi build."
 | Tool | What it does |
 |---|---|
 | `detect_language` | script, candidate languages, code-mixing ratio |
-| `transliterate` | Devanagari ↔ Latin, ISO 15919 (`नमस्ते` ↔ `namaste`) |
-| `slugify` | ASCII slug from Indic text (`भारत` → `bharata`) |
+| `transliterate` | Devanagari ↔ Latin, ISO 15919 |
+| `slugify` | ASCII slug from Indic text |
 
 ### say — produce text *(needs a model)*
 
@@ -165,9 +216,20 @@ Hindi" and "the agent shipped a correct Hindi build."
 
 | Tool | What it does |
 |---|---|
-| `lint_i18n` | source-code anti-patterns: concatenation, locale-less formatting, hardcoded dates and currency |
+| `lint_i18n` | source-code anti-patterns |
 | `generate_test_data` | realistic names, addresses, phones per locale |
 | `list_locales` | supported locales with currency and date order |
+
+### data — Indian identifiers and text primitives
+
+| Tool | What it does |
+|---|---|
+| `detect_pii` | Aadhaar, PAN, GSTIN, IFSC, UPI, phone, vehicle, email, card |
+| `redact_pii` | replace PII with typed placeholders |
+| `format_number` | lakh/crore grouping, currency, spoken form |
+| `convert_digits` | ASCII ↔ Devanagari, Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati |
+| `normalize_text` | nukta, zero-width, whitespace, digit normalisation |
+| `parse_address` | unstructured Indian address → fields |
 
 ## What `validate_locale` catches
 
@@ -182,6 +244,7 @@ Hindi" and "the agent shipped a correct Hindi build."
 | `missing_key` | error | key absent from target |
 | `length_overflow` | warning/error | target far longer than base; UI will break |
 | `untranslated` | warning | value identical to English |
+| `inconsistent_translation` | warning | same source rendered two ways |
 | `plural_category_missing` | warning | base uses a category the target lacks |
 | `script_mixed` | warning | unexpected script mixed into the value |
 | `extra_key` | info | key in target that base does not have |
@@ -201,8 +264,8 @@ Nested keys are flattened to dotted paths and rebuilt on write.
   `validate_locale` after it, and have a human review anything customer-facing.
 - **Not a grammar checker.** It checks structure — placeholders, plurals,
   scripts, tags, length — not whether the Hindi reads well.
-- **Not a replacement for a translator.** It is the thing that stops a
-  translator's work from being silently broken by a code change.
+- **Not a geocoder.** `parse_address` extracts fields heuristically; it does
+  not validate that an address exists.
 
 ## Two tools were removed, on purpose
 
@@ -216,25 +279,28 @@ were cut after testing against the real model:
 | `roundtrip_check` | asked to back-translate `सहेजें`, the model hallucinated ("मैं एक AI सहायक हूँ…") | Indic→English is this model's weakest direction |
 
 A tool that returns confident nonsense is worse than no tool. `check_consistency`
-replaced `roundtrip_check`: it is deterministic, needs no model, and catches a
-defect that actually ships — the same English string rendered two different
-ways in one locale file.
+replaced `roundtrip_check`: deterministic, no model, and it catches a defect
+that actually ships.
 
 ## Known limits
 
-- `translate` and `transcreate` are only as good as a 1.7B model. They are
-  reliable for short UI labels and unreliable for long prose. The placeholder
-  guard retries when a `{name}` is lost, but it cannot judge fluency.
-- `lint_i18n` is regex-based, not an AST. It is tuned to avoid noise, so it
-  will miss some cases rather than cry wolf.
-- `length_overflow` compares character counts, not rendered width. It is a
-  proxy for UI overflow, not a measurement.
+- `translate` and `transcreate` are only as good as a 1.7B model. Reliable for
+  short UI labels, unreliable for long prose. The placeholder guard retries
+  when a `{name}` is lost, but it cannot judge fluency.
+- `lint_i18n` is regex-based, not an AST. Tuned to avoid noise, so it will miss
+  some cases rather than cry wolf.
+- `length_overflow` compares character counts, not rendered width. A proxy for
+  UI overflow, not a measurement.
+- `parse_address` covers the top metros and state capitals. It will not place a
+  village.
+- Aadhaar detection requires a valid Verhoeff checksum, so a mistyped number is
+  not reported. That is deliberate: it removes almost all false positives.
 
 ## Tests
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 60 tests, no network
+pytest -q            # 86 tests, no network
 python tests/e2e.py  # drives the server through a real MCP client
 ```
 

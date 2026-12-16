@@ -294,3 +294,154 @@ def test_clean_strips_quotes_and_prefix():
 
 def test_strip_html():
     assert _strip_html("<strong>आज</strong>") == "आज"
+
+
+# ---------------------------------------------------------------------------
+# numbers
+# ---------------------------------------------------------------------------
+
+from indic_mcp import numbers  # noqa: E402
+
+
+@pytest.mark.parametrize("value,expected", [
+    (1000, "1,000"),
+    (100000, "1,00,000"),
+    (1000000, "10,00,000"),
+    (10000000, "1,00,00,000"),
+    (1234567, "12,34,567"),
+    (999, "999"),
+    (-100000, "-1,00,000"),
+])
+def test_format_indian(value, expected):
+    assert numbers.format_indian(value) == expected
+
+
+def test_format_indian_decimals():
+    assert numbers.format_indian(1234567.5, decimals=1) == "12,34,567.5"
+
+
+def test_parse_indian_roundtrip():
+    assert numbers.parse_indian("12,34,567") == 1234567
+
+
+def test_spell_indian():
+    assert numbers.spell_indian(100000) == "1 lakh"
+    assert numbers.spell_indian(2500000) == "25 lakh"
+    assert numbers.spell_indian(10000000) == "1 crore"
+
+
+def test_digit_conversion_roundtrip():
+    assert numbers.to_ascii_digits("१२३") == "123"
+    assert numbers.to_indic_digits("123", "devanagari") == "१२३"
+    assert numbers.to_indic_digits("123", "tamil") == "௧௨௩"
+
+
+def test_digit_conversion_preserves_length():
+    s = "क्रमांक १२३ है"
+    assert len(numbers.to_ascii_digits(s)) == len(s)
+
+
+# ---------------------------------------------------------------------------
+# pii
+# ---------------------------------------------------------------------------
+
+from indic_mcp import pii  # noqa: E402
+
+VALID_AADHAAR = "234567890124"
+
+
+def test_verhoeff():
+    assert pii.verhoeff_valid(VALID_AADHAAR) is True
+    assert pii.verhoeff_valid("234567890123") is False
+
+
+def test_detect_aadhaar_latin_and_devanagari():
+    latin = pii.detect(f"Aadhaar {VALID_AADHAAR}")
+    dev = pii.detect(f"आधार २३४५ ६७८९ ०१२४")
+    assert [m.type for m in latin] == ["aadhaar"]
+    assert [m.type for m in dev] == ["aadhaar"]
+
+
+def test_detect_pan_phone_upi_vehicle():
+    text = "PAN ABCDE1234F phone +91 98765 43210 upi a.b@okhdfcbank car MH12AB1234"
+    types = {m.type for m in pii.detect(text)}
+    assert {"pan", "phone", "upi", "vehicle"} <= types
+
+
+def test_detect_ignores_plain_numbers():
+    assert pii.detect("Order 12345 shipped in 2026") == []
+
+
+def test_redact_replaces_with_type():
+    red, matches = pii.redact(f"PAN ABCDE1234F")
+    assert "ABCDE1234F" not in red
+    assert "[PAN]" in red
+    assert len(matches) == 1
+
+
+def test_redact_no_pii_is_identity():
+    text = "nothing here"
+    red, matches = pii.redact(text)
+    assert red == text and matches == []
+
+
+# ---------------------------------------------------------------------------
+# normalize
+# ---------------------------------------------------------------------------
+
+from indic_mcp import normalize  # noqa: E402
+
+
+def test_normalize_nukta_forms_equal():
+    precomposed = "\u0958"          # क़ as one codepoint
+    decomposed = "\u0915\u093c"     # क + nukta
+    assert precomposed != decomposed
+    assert normalize.normalize(precomposed) == normalize.normalize(decomposed)
+
+
+def test_normalize_strips_zero_width():
+    assert normalize.normalize("नम\u200dस्ते") == "नमस्ते"
+
+
+def test_search_key_ignores_digits_script():
+    assert normalize.search_key("क्रमांक १२३") == normalize.search_key("क्रमांक 123")
+
+
+def test_find_issues_reports_problems():
+    codes = {i["code"] for i in normalize.find_issues("  \u0958 १२३  ")}
+    assert "precomposed_nukta" in codes
+    assert "indic_digits" in codes
+    assert "outer_whitespace" in codes
+
+
+def test_same_after_normalisation():
+    assert normalize.same("नमस्ते", "नमस्ते") is True
+
+
+# ---------------------------------------------------------------------------
+# address
+# ---------------------------------------------------------------------------
+
+from indic_mcp import address  # noqa: E402
+
+
+def test_parse_address_latin():
+    a = address.parse("Flat 4B, Sunrise Apartments, Near Andheri Station, Mumbai 400058")
+    assert a.pincode == "400058"
+    assert a.city == "Mumbai"
+    assert a.state == "Maharashtra"
+    assert a.landmark == "Andheri Station"
+    assert a.confidence == "high"
+
+
+def test_parse_address_devanagari():
+    a = address.parse("फ्लैट 4बी, अंधेरी स्टेशन के पास, मुंबई 400058")
+    assert a.pincode == "400058"
+    assert a.city == "Mumbai"
+
+
+def test_parse_address_missing_pincode():
+    a = address.parse("Somewhere in Bengaluru")
+    assert a.city == "Bengaluru"
+    assert a.pincode is None
+    assert "pincode" in address.summarize(a)["missing"]

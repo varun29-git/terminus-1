@@ -1,14 +1,16 @@
-"""indic-mcp — the Indic language layer for AI agents.
+"""indic-mcp — the missing standard library for Indic text.
 
-Twelve tools in four groups:
+Eighteen tools in five groups:
 
   see    detect_language, transliterate, slugify
   say    translate, transcreate
   ship   audit_locales, validate_locale, check_string, check_consistency
   catch  lint_i18n, generate_test_data, list_locales
+  data   detect_pii, redact_pii, format_number, convert_digits,
+         normalize_text, parse_address
 
-Everything in `see`, `ship` and `catch` is deterministic and runs offline.
-Only `say` needs a model, and it says so when one is not running.
+Everything except `say` is deterministic and runs offline. Only `say` needs a
+model, and it says so when one is not running.
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
-from . import lint, locales, scripts, testdata, validate
+from . import address, lint, locales, normalize, numbers, pii, scripts, testdata, validate
 from .backend import ModelUnavailable, get_backend
 
 server = MCPServer(
@@ -289,6 +291,115 @@ def generate_test_data(locale: str, kind: str = "full_name", count: int = 5, see
 def list_locales() -> str:
     """List the locales this server supports, with currency and date order."""
     return _json({"locales": testdata.locales()})
+
+
+# ---------------------------------------------------------------------------
+# data — Indian identifiers, numbers, addresses, normalisation
+# ---------------------------------------------------------------------------
+
+@server.tool()
+def detect_pii(text: str, types: str = "") -> str:
+    """Find Indian personal data in a string, including Indic-script digits.
+
+    Detects Aadhaar (Verhoeff-checked), PAN, GSTIN, IFSC, UPI, phone, vehicle
+    registration, email and card numbers. An Aadhaar written as
+    १२३४ ५६७८ ९०१२ is caught the same as 1234 5678 9012.
+
+    types is an optional comma-separated filter, e.g. "aadhaar,pan".
+    Deterministic and offline. Relevant to DPDP Act 2023 compliance.
+    """
+    wanted = [t.strip() for t in types.split(",") if t.strip()] or None
+    matches = pii.detect(text, wanted)
+    return _json({
+        "summary": pii.summarize(matches),
+        "matches": [m.to_dict() for m in matches],
+    })
+
+
+@server.tool()
+def redact_pii(text: str, types: str = "") -> str:
+    """Replace Indian personal data with typed placeholders.
+
+    Returns the redacted text plus what was removed, so the caller can log the
+    categories without storing the values. Deterministic and offline.
+    """
+    wanted = [t.strip() for t in types.split(",") if t.strip()] or None
+    redacted, matches = pii.redact(text, types=wanted)
+    return _json({
+        "redacted": redacted,
+        "summary": pii.summarize(matches),
+        "removed": [{"type": m.type, "start": m.start, "end": m.end} for m in matches],
+    })
+
+
+@server.tool()
+def format_number(value: str, style: str = "indian") -> str:
+    """Format a number the Indian way.
+
+    style="indian"   -> 1,00,000 (lakh/crore grouping, not 100,000)
+    style="currency" -> ₹1,00,000
+    style="spoken"   -> "1 lakh"
+
+    Deterministic and offline. Western grouping reads as a bug to an Indian
+    user; this is the grouping they expect.
+    """
+    try:
+        n = numbers.parse_indian(value)
+    except ValueError:
+        return f"error: not a number: {value!r}"
+    if style == "currency":
+        return numbers.format_currency(n)
+    if style == "spoken":
+        return numbers.spell_indian(int(n))
+    return numbers.format_indian(n)
+
+
+@server.tool()
+def convert_digits(text: str, to: str = "ascii") -> str:
+    """Convert between ASCII and Indic digits.
+
+    to="ascii" converts १२३ to 123. to="devanagari" (or bengali, tamil,
+    telugu, kannada, malayalam, gujarati, gurmukhi, oriya) converts 123 to
+    that script's digits. Deterministic and offline.
+    """
+    if to == "ascii":
+        return numbers.to_ascii_digits(text)
+    try:
+        return numbers.to_indic_digits(text, to)
+    except ValueError as exc:
+        return f"error: {exc}"
+
+
+@server.tool()
+def normalize_text(text: str, ascii_digits: bool = False) -> str:
+    """Canonicalise Indic text so equal-looking strings compare equal.
+
+    Fixes precomposed nukta forms, strips zero-width joiners, collapses
+    whitespace, and optionally converts Indic digits to ASCII. Use before
+    storing, comparing, deduplicating or searching Indic text.
+
+    Deterministic and offline.
+    """
+    return _json({
+        "normalized": normalize.normalize(text, ascii_digits=ascii_digits),
+        "issues": normalize.find_issues(text),
+        "search_key": normalize.search_key(text),
+    })
+
+
+@server.tool()
+def parse_address(text: str) -> str:
+    """Parse an unstructured Indian address into fields.
+
+    Extracts pincode, state, city, landmark, building and area from free text
+    like "Flat 4B, Sunrise Apts, Near Andheri Station, Mumbai 400058".
+    Works on Latin and Devanagari input.
+
+    Heuristic, not a geocoder: it reports what it could not place rather than
+    inventing structure. Deterministic and offline.
+    """
+    addr = address.parse(text)
+    return _json({"fields": addr.to_dict(), "summary": address.summarize(addr)})
 
 
 def main() -> None:
