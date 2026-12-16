@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.varun29-git/indic-mcp",
+  "title": "Indic MCP",
+  "description": "The Indic language layer for AI agents. Detect, transliterate, translate, localise, validate and lint eight Indian languages. Deterministic diagnostics catch dropped placeholders, broken ICU plurals, script mismatches and UI overflow before users see them.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/varun29-git/terminus-1",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/varun29-git/terminus-1/tree/main/integrations/mcp",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "indic-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TERMINUS_BASE_URL",
+          "description": "OpenAI-compatible endpoint for the generation tools (translate, transcreate, explain, roundtrip_check). Defaults to http://localhost:11434/v1.",
+          "isRequired": false,
+          "default": "http://localhost:11434/v1"
+        },
+        {
+          "name": "TERMINUS_MODEL",
+          "description": "Model name to request from the endpoint. Defaults to varundaiyame/terminus-1.",
+          "isRequired": false,
+          "default": "varundaiyame/terminus-1"
+        }
+      ]
+    }
+  ]
+}

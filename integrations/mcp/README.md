@@ -1,5 +1,7 @@
 # indic-mcp
 
+<!-- mcp-name: io.github.varun29-git/indic-mcp -->
+
 **The Indic language layer for AI agents.**
 
 Your coding agent writes your React app. It cannot tell you that your Hindi
