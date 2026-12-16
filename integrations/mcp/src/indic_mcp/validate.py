@@ -296,6 +296,38 @@ def validate_pair(
     return out
 
 
+def check_consistency(base: dict[str, str], target: dict[str, str]) -> list[Diagnostic]:
+    """The same source string should get the same translation everywhere.
+
+    Inconsistent terminology is one of the most common localisation defects:
+    "Save" becomes सहेजें in one place and बचाएं in another, and the product
+    reads as if two different people translated it. Deterministic.
+    """
+    by_source: dict[str, list[tuple[str, str]]] = {}
+    for key, src in base.items():
+        if key not in target:
+            continue
+        cleaned = src.strip()
+        if not cleaned or not any(c.isalpha() for c in cleaned):
+            continue
+        by_source.setdefault(cleaned, []).append((key, target[key].strip()))
+
+    out: list[Diagnostic] = []
+    for src, pairs in by_source.items():
+        if len(pairs) < 2:
+            continue
+        variants = {t for _, t in pairs}
+        if len(variants) > 1:
+            keys = [k for k, _ in pairs]
+            out.append(Diagnostic(
+                "warning", "inconsistent_translation", keys[0],
+                f"source {src!r} is translated {len(variants)} different ways "
+                f"across {keys}: {sorted(variants)}",
+                src, " | ".join(sorted(variants)),
+            ))
+    return out
+
+
 def summarize(diagnostics: Iterable[Diagnostic]) -> dict:
     counts = {"error": 0, "warning": 0, "info": 0}
     by_code: dict[str, int] = {}

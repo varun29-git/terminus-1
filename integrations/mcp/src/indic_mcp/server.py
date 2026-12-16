@@ -3,9 +3,9 @@
 Twelve tools in four groups:
 
   see    detect_language, transliterate, slugify
-  say    translate, transcreate, explain
-  ship   audit_locales, validate_locale, check_string
-  catch  lint_i18n, roundtrip_check, generate_test_data
+  say    translate, transcreate
+  ship   audit_locales, validate_locale, check_string, check_consistency
+  catch  lint_i18n, generate_test_data, list_locales
 
 Everything in `see`, `ship` and `catch` is deterministic and runs offline.
 Only `say` needs a model, and it says so when one is not running.
@@ -117,19 +117,6 @@ def transcreate(text: str, target: str, tone: str = "friendly") -> str:
     """
     try:
         return get_backend().transcreate(text, target, tone)
-    except ModelUnavailable as exc:
-        return f"error: {exc}"
-
-
-@server.tool()
-def explain(text: str, locale: str) -> str:
-    """Explain the register, formality and cultural nuance of an Indic string.
-
-    Use when deciding between formal and casual address, or when a translation
-    feels off but you cannot say why. Needs a running model endpoint.
-    """
-    try:
-        return get_backend().explain(text, locale)
     except ModelUnavailable as exc:
         return f"error: {exc}"
 
@@ -257,29 +244,27 @@ def lint_i18n(path: str) -> str:
 
 
 @server.tool()
-def roundtrip_check(text: str, locale: str) -> str:
-    """Translate to English and back, then score how much meaning survived.
+def check_consistency(base_path: str, target_path: str) -> str:
+    """Find source strings that were translated inconsistently.
 
-    A cheap quality gate for machine translation: if the round trip drifts far
-    from the original, the translation is suspect. Needs a running model
-    endpoint.
+    If "Save" becomes सहेजें in one key and बचाएं in another, the product
+    reads as if two different people translated it. This groups every repeated
+    source string and reports the ones with more than one rendering.
+
+    Deterministic and offline. Run alongside validate_locale.
     """
     try:
-        back = get_backend().back_translate(text, locale)
-    except ModelUnavailable as exc:
+        base = locales.load_locale(base_path)
+        target = locales.load_locale(target_path)
+    except Exception as exc:
         return f"error: {exc}"
 
-    def tokens(s: str) -> set[str]:
-        return {w for w in "".join(c.lower() if c.isalnum() else " " for c in s).split() if len(w) > 2}
-
-    a, b = tokens(text), tokens(back)
-    overlap = len(a & b) / max(len(a | b), 1)
+    diags = validate.check_consistency(base, target)
     return _json({
-        "locale": locale,
-        "original": text,
-        "back_translation": back,
-        "token_overlap": round(overlap, 3),
-        "verdict": "ok" if overlap >= 0.5 else "drift",
+        "base": base_path,
+        "target": target_path,
+        "summary": validate.summarize(diags),
+        "diagnostics": [d.to_dict() for d in diags],
     })
 
 

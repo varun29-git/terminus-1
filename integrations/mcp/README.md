@@ -151,7 +151,6 @@ Hindi" and "the agent shipped a correct Hindi build."
 |---|---|
 | `translate` | UI strings, with register and glossary control |
 | `transcreate` | rewrite for an Indian audience, not literal translation |
-| `explain` | register, formality and cultural nuance of a string |
 
 ### ship — localise a project
 
@@ -160,14 +159,15 @@ Hindi" and "the agent shipped a correct Hindi build."
 | `audit_locales` | inventory locale files, report coverage and gaps |
 | `validate_locale` | **the core tool** — full diagnostics against a base locale |
 | `check_string` | diagnostics for one string, optionally against its source |
+| `check_consistency` | find source strings translated two different ways |
 
 ### catch — find bugs before users do
 
 | Tool | What it does |
 |---|---|
 | `lint_i18n` | source-code anti-patterns: concatenation, locale-less formatting, hardcoded dates and currency |
-| `roundtrip_check` | translate → back-translate → score meaning survival |
 | `generate_test_data` | realistic names, addresses, phones per locale |
+| `list_locales` | supported locales with currency and date order |
 
 ## What `validate_locale` catches
 
@@ -204,11 +204,37 @@ Nested keys are flattened to dotted paths and rebuilt on write.
 - **Not a replacement for a translator.** It is the thing that stops a
   translator's work from being silently broken by a code change.
 
+## Two tools were removed, on purpose
+
+An earlier build shipped `explain` (describe a string's register and nuance)
+and `roundtrip_check` (translate to English and back, score the drift). Both
+were cut after testing against the real model:
+
+| Tool | What happened | Why it is gone |
+|---|---|---|
+| `explain` | asked to analyse `आप कैसे हैं?`, the model **answered** it ("मैं ठीक हूँ, धन्यवाद") | a 1.7B model cannot reliably do meta-linguistic analysis |
+| `roundtrip_check` | asked to back-translate `सहेजें`, the model hallucinated ("मैं एक AI सहायक हूँ…") | Indic→English is this model's weakest direction |
+
+A tool that returns confident nonsense is worse than no tool. `check_consistency`
+replaced `roundtrip_check`: it is deterministic, needs no model, and catches a
+defect that actually ships — the same English string rendered two different
+ways in one locale file.
+
+## Known limits
+
+- `translate` and `transcreate` are only as good as a 1.7B model. They are
+  reliable for short UI labels and unreliable for long prose. The placeholder
+  guard retries when a `{name}` is lost, but it cannot judge fluency.
+- `lint_i18n` is regex-based, not an AST. It is tuned to avoid noise, so it
+  will miss some cases rather than cry wolf.
+- `length_overflow` compares character counts, not rendered width. It is a
+  proxy for UI overflow, not a measurement.
+
 ## Tests
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 49 tests, no network
+pytest -q          # 60 tests, no network
 python tests/e2e.py  # drives the server through a real MCP client
 ```
 

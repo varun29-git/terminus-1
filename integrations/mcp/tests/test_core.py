@@ -154,6 +154,30 @@ def test_clean_translation_has_no_errors():
 
 
 # ---------------------------------------------------------------------------
+# consistency
+# ---------------------------------------------------------------------------
+
+def test_consistency_flags_divergent_rendering():
+    base = {"a.save": "Save", "b.save": "Save"}
+    target = {"a.save": "सहेजें", "b.save": "बचाएं"}
+    d = validate.check_consistency(base, target)
+    assert len(d) == 1
+    assert d[0].code == "inconsistent_translation"
+
+
+def test_consistency_passes_when_identical():
+    base = {"a.save": "Save", "b.save": "Save"}
+    target = {"a.save": "सहेजें", "b.save": "सहेजें"}
+    assert validate.check_consistency(base, target) == []
+
+
+def test_consistency_ignores_unique_strings():
+    base = {"a": "Save", "b": "Cancel"}
+    target = {"a": "सहेजें", "b": "रद्द करें"}
+    assert validate.check_consistency(base, target) == []
+
+
+# ---------------------------------------------------------------------------
 # locales
 # ---------------------------------------------------------------------------
 
@@ -226,3 +250,47 @@ def test_testdata_is_deterministic():
 def test_testdata_rejects_unknown_locale():
     with pytest.raises(ValueError):
         testdata.generate("xx", "name", 1)
+
+
+# ---------------------------------------------------------------------------
+# backend output guards (pure, no model needed)
+# ---------------------------------------------------------------------------
+
+from indic_mcp.backend import Backend, _clean, _strip_html  # noqa: E402
+
+B = Backend()
+
+
+def test_guard_rejects_echo():
+    assert B._looks_wrong("Save", "Save", "hi") is True
+
+
+def test_guard_rejects_lost_placeholder():
+    assert B._looks_wrong("Hello, {name}!", "नमस्ते!", "hi") is True
+
+
+def test_guard_rejects_wrong_script():
+    # English words for a Hindi target is a failure even if not an echo.
+    assert B._looks_wrong("Get 50% off", "Get 50% off today — great offer!", "hi") is True
+
+
+def test_guard_rejects_runaway_explanation():
+    long_out = "यह " * 200
+    assert B._looks_wrong("Save", long_out, "hi") is True
+
+
+def test_guard_accepts_good_translation():
+    assert B._looks_wrong("Hello, {name}!", "नमस्ते, {name}!", "hi") is False
+
+
+def test_guard_accepts_english_target():
+    assert B._looks_wrong("Save", "Save", "en") is False
+
+
+def test_clean_strips_quotes_and_prefix():
+    assert _clean('"नमस्ते"') == "नमस्ते"
+    assert _clean("Translation: नमस्ते") == "नमस्ते"
+
+
+def test_strip_html():
+    assert _strip_html("<strong>आज</strong>") == "आज"

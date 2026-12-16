@@ -14,5 +14,9 @@
   "errors": {
     "card_declined": "Your card was declined. Try another payment method.",
     "network": "Network error. Please retry."
+  },
+  "settings": {
+    "title": "Settings",
+    "save": "Save"
   }
 }

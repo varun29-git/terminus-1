@@ -67,6 +67,22 @@ async def main() -> int:
                 for e in g["locales"]:
                     print(f"  {e.get('locale'):4s} keys={e.get('keys')} missing={e.get('missing_vs_base')}")
 
+            print("\n--- check_consistency (hi) ---")
+            out = json.loads(await call(
+                "check_consistency",
+                base_path=str(DEMO / "locales" / "en.json"),
+                target_path=str(DEMO / "locales" / "hi.json"),
+            ))
+            print("summary:", out["summary"])
+            for d in out["diagnostics"]:
+                print(f"  {d['severity']:8s} {d['code']:24s} {d['key']}")
+
+            print("\n--- translate (model) ---")
+            print(await call("translate", text="Hello, {name}! You have {count} new messages.", target="hi"))
+
+            print("\n--- transcreate (model) ---")
+            print(await call("transcreate", text="Get 50% off today only.", target="hi"))
+
             print("\n--- generate_test_data ---")
             print(await call("generate_test_data", locale="ta", kind="full_name", count=3, seed=7))
 
