@@ -1,6 +1,6 @@
 """indic-mcp — the missing standard library for Indic text.
 
-Twenty-two tools in five groups:
+Twenty-five tools in five groups:
 
   see    detect_language, transliterate, slugify
   say    translate, transcreate
@@ -8,7 +8,8 @@ Twenty-two tools in five groups:
   catch  lint_i18n, generate_test_data, list_locales
   data   detect_pii, redact_pii, format_number, convert_digits,
          normalize_text, parse_address, parse_date, parse_currency,
-         normalize_phone, parse_vehicle
+         normalize_phone, parse_vehicle, text_stats, find_similar,
+         extract_glossary
 
 Everything except `say` is deterministic and runs offline. Only `say` needs a
 model, and it says so when one is not running.
@@ -20,7 +21,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
-from . import address, dates, identifiers, lint, locales, normalize, numbers, pii, scripts, testdata, validate
+from . import address, dates, identifiers, lint, locales, normalize, numbers, pii, scripts, testdata, text, validate
 from .backend import ModelUnavailable, get_backend
 
 server = MCPServer(
@@ -447,6 +448,50 @@ def parse_vehicle(text: str) -> str:
     (DL 3C AB 1234). Deterministic and offline.
     """
     return _json(identifiers.parse_vehicle(text).to_dict())
+
+
+@server.tool()
+def text_stats(content: str) -> str:
+    """Count characters, words and sentences, and estimate reading time.
+
+    Reports script mix, so you can see how much of a block is Devanagari
+    versus Latin. Reading speed is adjusted for Indic scripts, which are
+    denser than Latin. Deterministic and offline.
+    """
+    return _json(text.stats(content).to_dict())
+
+
+@server.tool()
+def find_similar(query: str, candidates: str, limit: int = 5, threshold: float = 0.5) -> str:
+    """Find the closest existing strings to a new one — a translation memory lookup.
+
+    candidates is a newline-separated list. Comparison is on normalised text,
+    so digit script and zero-width characters do not affect the score.
+
+    Use before writing a new translation: if a near-identical string already
+    exists, reuse it and keep the product consistent. Deterministic and offline.
+    """
+    pool = [c for c in candidates.splitlines() if c.strip()]
+    return _json({"matches": [s.to_dict() for s in text.similar(query, pool, limit, threshold)]})
+
+
+@server.tool()
+def extract_glossary(base_path: str, target_path: str = "", min_occurrences: int = 2) -> str:
+    """Find source terms that recur across a locale file.
+
+    A word that appears in several strings is a glossary candidate: pinning
+    its translation keeps the product consistent. When a target locale is
+    given, the current rendering is shown next to each example.
+
+    Deterministic and offline.
+    """
+    try:
+        base = locales.load_locale(base_path)
+        target = locales.load_locale(target_path) if target_path else None
+    except Exception as exc:
+        return f"error: {exc}"
+    terms = text.extract_glossary(base, target, min_occurrences)
+    return _json({"terms": [t.to_dict() for t in terms], "count": len(terms)})
 
 
 def main() -> None:

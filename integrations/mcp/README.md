@@ -10,7 +10,7 @@ formatting, PII detection. Indic languages don't. So Indian products ship with
 because they're written in Devanagari, and Hindi translations that silently
 drop a `{name}` placeholder.
 
-`indic-mcp` gives an AI agent that missing layer. **Twenty-two tools, eight
+`indic-mcp` gives an AI agent that missing layer. **Twenty-five tools, eight
 Indian languages, and only two of them need a model.**
 
 ```
@@ -50,7 +50,7 @@ actually work in Hindi rather than merely display Hindi.
 
 | Layer | Does | Runs |
 |---|---|---|
-| **Deterministic** (20 tools) | detection, transliteration, validation, linting, PII, numbers, addresses, normalisation | offline, instant, reproducible |
+| **Deterministic** (23 tools) | detection, transliteration, validation, linting, PII, numbers, addresses, normalisation | offline, instant, reproducible |
 | **Model** (2 tools) | translation, transcreation | needs an endpoint |
 
 Everything checkable is checked by code. The model is only asked to *generate*,
@@ -70,7 +70,7 @@ cd terminus-1/integrations/mcp && pip install -e .
 
 Once published to PyPI, `uvx indic-mcp` will be the one-liner.
 
-Twenty tools work immediately. For `translate` and `transcreate`, point it at
+Twenty-three tools work immediately. For `translate` and `transcreate`, point it at
 any OpenAI-compatible server:
 
 ```bash
@@ -205,6 +205,19 @@ tests nothing: wrong length, wrong phonology, wrong name distribution.
 generate_test_data ta full_name 5   → கார்த்திக் கிருஷ்ணன், பிரியா நடராஜன், …
 ```
 
+### Translation memory
+
+Before writing a new string, check whether a near-identical one already exists.
+Reusing it is what keeps a product's voice consistent.
+
+```
+find_similar "Save changes" --candidates "Save\nSave changes now\nCancel"
+  → Save changes now (0.857) · Save (0.5)
+
+extract_glossary en.json hi.json
+  → save ×2 · "Save → सहेजें", "Save and close → सहेजें और बंद करें"
+```
+
 ---
 
 ## Tools
@@ -255,6 +268,9 @@ generate_test_data ta full_name 5   → கார்த்திக் கிர
 | `parse_currency` | "₹1.5 लाख" → 150000 |
 | `normalize_phone` | Indian mobile → E.164 |
 | `parse_vehicle` | registration → state, RTO, series, number |
+| `text_stats` | characters, words, sentences, reading time, script mix |
+| `find_similar` | translation-memory lookup against existing strings |
+| `extract_glossary` | recurring source terms, with current renderings |
 
 ## What `validate_locale` catches
 
@@ -325,7 +341,7 @@ that actually ships.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q            # 116 tests, no network
+pytest -q            # 126 tests, no network
 python tests/e2e.py  # drives the server through a real MCP client
 ```
 

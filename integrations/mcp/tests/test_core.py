@@ -556,3 +556,71 @@ def test_parse_vehicle_bharat_series():
 def test_parse_vehicle_unknown_state():
     v = identifiers.parse_vehicle("ZZ01AB1234")
     assert v.valid is False
+
+
+# ---------------------------------------------------------------------------
+# text
+# ---------------------------------------------------------------------------
+
+from indic_mcp import text  # noqa: E402
+
+
+def test_stats_counts():
+    s = text.stats("नमस्ते दुनिया। यह एक परीक्षण है।")
+    assert s.words == 6
+    assert s.sentences == 2
+    assert s.script == "devanagari"
+
+
+def test_stats_strips_danda_from_words():
+    s = text.stats("नमस्ते दुनिया।")
+    assert not s.longest_word.endswith("।")
+    assert s.longest_word in ("नमस्ते", "दुनिया")
+
+
+def test_stats_script_mix():
+    s = text.stats("Hello दुनिया")
+    assert s.script_mix["latin"] > 0
+    assert s.script_mix["devanagari"] > 0
+
+
+def test_stats_empty():
+    s = text.stats("")
+    assert s.words == 0
+    assert s.reading_seconds == 0
+
+
+def test_similar_ranks_closest_first():
+    out = text.similar("Save changes", ["Save", "Save changes now", "Cancel"])
+    assert out[0].candidate == "Save changes now"
+    assert out[0].score > out[-1].score
+
+
+def test_similar_respects_threshold():
+    out = text.similar("Save", ["Completely unrelated sentence"], threshold=0.8)
+    assert out == []
+
+
+def test_similar_ignores_digit_script():
+    out = text.similar("क्रमांक 123", ["क्रमांक १२३"], threshold=0.9)
+    assert len(out) == 1
+
+
+def test_extract_glossary_finds_repeated_terms():
+    base = {"a": "Save the file", "b": "Save and close", "c": "Cancel"}
+    terms = text.extract_glossary(base, min_occurrences=2)
+    assert any(t.term == "save" for t in terms)
+
+
+def test_extract_glossary_skips_stopwords():
+    base = {"a": "the file", "b": "the folder"}
+    terms = text.extract_glossary(base, min_occurrences=2)
+    assert not any(t.term == "the" for t in terms)
+
+
+def test_extract_glossary_includes_translation():
+    base = {"a": "Save the file", "b": "Save and close"}
+    target = {"a": "फ़ाइल सहेजें", "b": "सहेजें और बंद करें"}
+    terms = text.extract_glossary(base, target, min_occurrences=2)
+    save = next(t for t in terms if t.term == "save")
+    assert any("सहेजें" in e for e in save.examples)
