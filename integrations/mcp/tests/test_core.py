@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from indic_mcp import lint, locales, scripts, testdata, validate  # noqa: E402
+from textproof import lint, locales, scripts, testdata, validate  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -256,7 +256,7 @@ def test_testdata_rejects_unknown_locale():
 # backend output guards (pure, no model needed)
 # ---------------------------------------------------------------------------
 
-from indic_mcp.backend import Backend, _clean, _strip_html  # noqa: E402
+from textproof.backend import Backend, _clean, _strip_html  # noqa: E402
 
 B = Backend()
 
@@ -300,7 +300,7 @@ def test_strip_html():
 # numbers
 # ---------------------------------------------------------------------------
 
-from indic_mcp import numbers  # noqa: E402
+from textproof import numbers  # noqa: E402
 
 
 @pytest.mark.parametrize("value,expected", [
@@ -345,7 +345,7 @@ def test_digit_conversion_preserves_length():
 # pii
 # ---------------------------------------------------------------------------
 
-from indic_mcp import pii  # noqa: E402
+from textproof import pii  # noqa: E402
 
 VALID_AADHAAR = "234567890124"
 
@@ -389,7 +389,7 @@ def test_redact_no_pii_is_identity():
 # normalize
 # ---------------------------------------------------------------------------
 
-from indic_mcp import normalize  # noqa: E402
+from textproof import normalize  # noqa: E402
 
 
 def test_normalize_nukta_forms_equal():
@@ -422,7 +422,7 @@ def test_same_after_normalisation():
 # address
 # ---------------------------------------------------------------------------
 
-from indic_mcp import address  # noqa: E402
+from textproof import address  # noqa: E402
 
 
 def test_parse_address_latin():
@@ -451,7 +451,7 @@ def test_parse_address_missing_pincode():
 # dates
 # ---------------------------------------------------------------------------
 
-from indic_mcp import dates  # noqa: E402
+from textproof import dates  # noqa: E402
 
 
 @pytest.mark.parametrize("text,expected", [
@@ -499,7 +499,7 @@ def test_to_indian():
 # identifiers
 # ---------------------------------------------------------------------------
 
-from indic_mcp import identifiers  # noqa: E402
+from textproof import identifiers  # noqa: E402
 
 
 @pytest.mark.parametrize("text,expected", [
@@ -562,7 +562,7 @@ def test_parse_vehicle_unknown_state():
 # text
 # ---------------------------------------------------------------------------
 
-from indic_mcp import text  # noqa: E402
+from textproof import text  # noqa: E402
 
 
 def test_stats_counts():
@@ -624,3 +624,92 @@ def test_extract_glossary_includes_translation():
     terms = text.extract_glossary(base, target, min_occurrences=2)
     save = next(t for t in terms if t.term == "save")
     assert any("सहेजें" in e for e in save.examples)
+
+
+# ---------------------------------------------------------------------------
+# science
+# ---------------------------------------------------------------------------
+
+from textproof import science  # noqa: E402
+
+
+@pytest.mark.parametrize("text,value,unit,dim", [
+    ("5 mg/kg", 5.0, "mg/kg", "mass/mass"),
+    ("37 °C", 37.0, "°C", "temperature"),
+    ("10 μM", 10.0, "μM", "concentration"),
+    ("120 mmHg", 120.0, "mmHg", "pressure"),
+    ("1.5 kWh", 1.5, "kWh", "energy"),
+])
+def test_parse_quantity(text, value, unit, dim):
+    q = science.parse_quantity(text)
+    assert q.value == value
+    assert q.unit == unit
+    assert q.dimension == dim
+
+
+def test_parse_quantity_scientific_notation():
+    q = science.parse_quantity("3.2 × 10^5 Pa")
+    assert q.value == 320000.0
+    assert q.unit == "Pa"
+
+
+def test_parse_quantity_temperature_to_kelvin():
+    assert science.parse_quantity("37 °C").si_value == pytest.approx(310.15)
+
+
+def test_parse_quantity_none():
+    assert science.parse_quantity("no numbers here").value is None
+
+
+@pytest.mark.parametrize("value,frm,to,expected", [
+    (5, "mg", "g", 0.005),
+    (1.5, "km", "m", 1500.0),
+    (1, "kcal", "kJ", 4.184),
+    (37, "°C", "K", 310.15),
+])
+def test_convert_unit(value, frm, to, expected):
+    assert science.convert(value, frm, to)["value"] == pytest.approx(expected, rel=1e-6)
+
+
+def test_convert_unit_rejects_mismatched_dimensions():
+    assert "error" in science.convert(1, "kg", "m")
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("3.2 × 10^5", 320000.0),
+    ("3.2e5", 320000.0),
+    ("3.2E+05", 320000.0),
+    ("1.6 x 10^-19", 1.6e-19),
+])
+def test_parse_scientific(text, expected):
+    assert science.parse_scientific(text)["value"] == pytest.approx(expected)
+
+
+def test_parse_citation():
+    out = science.parse_citation(
+        "doi:10.1038/s41586-020-2649-2 arXiv:2103.00020v2 PMID: 12345678")
+    kinds = {i["type"] for i in out["identifiers"]}
+    assert {"doi", "arxiv", "pmid"} <= kinds
+
+
+def test_parse_statistic():
+    out = science.parse_statistic("p < 0.05, 95% CI [1.2, 3.4], n = 120")
+    assert out["p_values"][0]["value"] == 0.05
+    assert out["confidence_intervals"][0]["lower"] == 1.2
+    assert out["sample_sizes"] == [120]
+
+
+@pytest.mark.parametrize("formula,mw", [
+    ("H2O", 18.015),
+    ("C6H12O6", 180.156),
+    ("NaCl", 58.44),
+])
+def test_parse_chemical(formula, mw):
+    out = science.parse_chemical(formula)
+    assert out["formula"] == formula
+    assert out["molecular_weight"] == pytest.approx(mw, abs=0.01)
+
+
+def test_parse_chemical_composition():
+    out = science.parse_chemical("C6H12O6")
+    assert out["composition"] == {"C": 6, "H": 12, "O": 6}

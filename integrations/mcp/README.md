@@ -1,48 +1,49 @@
-# indic-mcp
+# textproof
 
-<!-- mcp-name: io.github.varun29-git/indic-mcp -->
+<!-- mcp-name: io.github.varun29-git/textproof -->
 
-**The missing standard library for Indic text.**
+**Deterministic text intelligence for AI agents.**
 
-Every language ecosystem has one: Unicode normalisation, collation, number
-formatting, PII detection. Indic languages don't. So Indian products ship with
-`100,000` instead of `1,00,000`, Aadhaar numbers that slip past every regex
-because they're written in Devanagari, and Hindi translations that silently
-drop a `{name}` placeholder.
+An agent can write your methods section. It cannot reliably tell you that
+`5 mg/kg` and `5000 μg/kg` are the same quantity, that a DOI is malformed,
+that a reported p-value is impossible, or that your Hindi translation dropped
+a `{name}` placeholder.
 
-`indic-mcp` gives an AI agent that missing layer. **Twenty-five tools, eight
-Indian languages, and only two of them need a model.**
+`textproof` gives it that. **Thirty-one tools, six domains, and only two of
+them need a model.**
+
+```
+$ parse_quantity "3.2 × 10^5 Pa"
+  value 320000 · unit Pa · dimension pressure · SI 320000 Pa
+
+$ convert_unit 37 °C → K
+  310.15 K
+
+$ parse_statistic "p < 0.05, 95% CI [1.2, 3.4], n = 120"
+  p < 0.05 · CI 95% [1.2, 3.4] · n = 120
+
+$ parse_chemical C6H12O6
+  C 6 · H 12 · O 6 · 180.156 g/mol
+```
 
 ```
 $ detect_pii "Aadhaar २३४५ ६७८९ ०१२४, PAN ABCDE1234F, +91 98765 43210"
-
-aadhaar  २३४५ ६७८९ ०१२४   valid (Verhoeff)
-pan      ABCDE1234F
-phone    +91 98765 43210
-```
-
-```
-$ validate_locale en.json hi.json
-
-error    placeholder_missing    checkout.greeting   {name} dropped
-error    html_tag_mismatch      checkout.terms      <b> lost in translation
-error    script_mismatch        checkout.support    English text in a Hindi file
-warning  length_overflow        checkout.pay        2.4x base length
-warning  inconsistent_translation checkout.save     'Save' rendered two ways
+  aadhaar २३४५ ६७८९ ०१२४ (Verhoeff valid) · pan ABCDE1234F · phone +91 98765 43210
 ```
 
 ---
 
 ## Why this exists
 
-India has 22 scheduled languages and roughly 600 million people who use a
-non-English language daily. Almost none of the software they use is tested in
-their language, and the tooling gap is the reason.
+Language models are excellent at generating text and unreliable at *checking*
+it. They will confidently tell you a unit conversion is right, a citation is
+valid, or a translation preserved its placeholders — and be wrong.
 
-The gap is not translation. Machine translation is solved well enough. The gap
-is everything *around* it: the text primitives, the compliance checks, the
-structural validation, the data extraction. Those are what make a product
-actually work in Hindi rather than merely display Hindi.
+That is fine for prose. It is not fine for a methods section, a compliance
+audit, or a shipped localisation.
+
+`textproof` moves every checkable operation out of the model and into code.
+The model is only asked to *generate*, never to *judge*.
 
 ## The design principle
 
@@ -50,28 +51,24 @@ actually work in Hindi rather than merely display Hindi.
 
 | Layer | Does | Runs |
 |---|---|---|
-| **Deterministic** (23 tools) | detection, transliteration, validation, linting, PII, numbers, addresses, normalisation | offline, instant, reproducible |
+| **Deterministic** (29 tools) | parsing, conversion, validation, extraction | offline, instant, reproducible |
 | **Model** (2 tools) | translation, transcreation | needs an endpoint |
-
-Everything checkable is checked by code. The model is only asked to *generate*,
-never to *judge*. That is why a diagnostic here is either a real defect or a
-documented heuristic — never a guess.
 
 ## Install
 
 ```bash
 # from source, works today
-uvx --from git+https://github.com/varun29-git/terminus-1 indic-mcp
+uvx --from git+https://github.com/varun29-git/terminus-1 textproof
 
 # or
 git clone https://github.com/varun29-git/terminus-1
 cd terminus-1/integrations/mcp && pip install -e .
 ```
 
-Once published to PyPI, `uvx indic-mcp` will be the one-liner.
+Once published to PyPI, `uvx textproof` will be the one-liner.
 
-Twenty-three tools work immediately. For `translate` and `transcreate`, point it at
-any OpenAI-compatible server:
+Twenty-nine tools work immediately. For `translate` and `transcreate`, point
+it at any OpenAI-compatible server:
 
 ```bash
 ollama serve                                    # default endpoint
@@ -86,9 +83,9 @@ export TERMINUS_MODEL=varundaiyame/terminus-1
 ```json
 {
   "mcpServers": {
-    "indic": {
+    "textproof": {
       "command": "uvx",
-      "args": ["indic-mcp"],
+      "args": ["textproof"],
       "env": { "TERMINUS_BASE_URL": "http://localhost:11434/v1" }
     }
   }
@@ -98,32 +95,45 @@ export TERMINUS_MODEL=varundaiyame/terminus-1
 **Claude Code**
 
 ```bash
-claude mcp add indic -- uvx indic-mcp
+claude mcp add textproof -- uvx textproof
 ```
 
 **Cursor** — `~/.cursor/mcp.json`
 
 ```json
-{ "mcpServers": { "indic": { "command": "uvx", "args": ["indic-mcp"] } } }
+{ "mcpServers": { "textproof": { "command": "uvx", "args": ["textproof"] } } }
 ```
 
 **VS Code** — `.vscode/mcp.json`
 
 ```json
-{ "servers": { "indic": { "type": "stdio", "command": "uvx", "args": ["indic-mcp"] } } }
+{ "servers": { "textproof": { "type": "stdio", "command": "uvx", "args": ["textproof"] } } }
 ```
 
-**Cline / Roo Code** — MCP Servers → Add → command `uvx`, args `indic-mcp`.
+**Cline / Roo Code** — MCP Servers → Add → command `uvx`, args `textproof`.
 
 ---
 
 ## Use cases
 
+### Research and lab work
+
+Units, notation and citations are where an agent's confidence outruns its
+accuracy.
+
+```
+parse_quantity   "5 mg/kg"          → value 5 · dimension mass/mass
+convert_unit     37 °C → K          → 310.15
+parse_scientific "1.6 × 10^-19"     → 1.6e-19
+parse_citation   "doi:10.1038/…"    → DOI, arXiv, PMID, ISBN
+parse_statistic  "p < 0.05, n = 120"→ structured
+parse_chemical   "C6H12O6"          → composition + 180.156 g/mol
+```
+
 ### Compliance — DPDP Act 2023
 
-India's data protection law requires knowing where personal data lives. Indian
-identifiers are written in Indic scripts as often as Latin, and no regex
-catches `२३४५ ६७८९ ०१२४`.
+Indian identifiers are written in Indic scripts as often as Latin, and no
+regex catches `२३४५ ६७८९ ०१२४`.
 
 ```
 detect_pii   → Aadhaar (Verhoeff-checked), PAN, GSTIN, IFSC, UPI,
@@ -134,8 +144,7 @@ redact_pii   → typed placeholders, so you can log categories without values
 ### E-commerce and logistics
 
 Indian addresses have no field delimiters and Indian names don't follow
-First/Last. Both are parsed heuristically, and the tool reports what it could
-not place rather than inventing structure.
+First/Last.
 
 ```
 parse_address "Flat 4B, Sunrise Apts, Near Andheri Station, Andheri West, Mumbai 400058"
@@ -145,11 +154,11 @@ parse_address "Flat 4B, Sunrise Apts, Near Andheri Station, Andheri West, Mumbai
 
 ### Localisation
 
-The original use case, and still the deepest.
+The deepest module, and the one that started this.
 
 ```
 audit_locales        inventory locale files, report coverage per language
-validate_locale      12 diagnostic codes against a base locale
+validate_locale      13 diagnostic codes against a base locale
 check_consistency    the same English string rendered two different ways
 lint_i18n            "Hello " + name, toLocaleDateString(), hardcoded ₹
 ```
@@ -164,63 +173,56 @@ transliterate    Devanagari ↔ Latin, ISO 15919 (नमस्ते ↔ namaste
 slugify          ASCII slug for URLs (भारत → bharata)
 ```
 
-### Money and numbers
-
-Western grouping reads as a bug to an Indian user.
+### Money, dates and identity
 
 ```
 format_number 1234567 --style indian    → 12,34,567
-format_number 1234567 --style currency  → ₹12,34,567
-format_number 1234567 --style spoken    → 12.35 lakh
-convert_digits १२३ --to ascii           → 123
 parse_currency "₹1.5 लाख"               → 150000
-```
-
-### Dates
-
-Indian dates are day-first, and `03/04/2026` is genuinely ambiguous. The
-parser reads day-first and **flags the ambiguity** rather than guessing
-silently — the bug that swaps day and month ships for years.
-
-```
-parse_date "१५ मार्च २०२६"   → 2026-03-15
-parse_date "15-3-26"        → 2026-03-15
-parse_date "03/04/2026"     → 2026-04-03, ambiguous: true
-```
-
-### Identity and logistics
-
-```
-normalize_phone "+91 98765 43210"  → +919876543210
-parse_vehicle   "MH12AB1234"       → MH · Maharashtra · RTO 12 · AB · 1234
-parse_vehicle   "21BH1234AB"       → Bharat series, year 2021
-```
-
-### Testing
-
-Most i18n test suites use "John Doe" translated into the target script, which
-tests nothing: wrong length, wrong phonology, wrong name distribution.
-
-```
-generate_test_data ta full_name 5   → கார்த்திக் கிருஷ்ணன், பிரியா நடராஜன், …
+parse_date "१५ मार्च २०२६"              → 2026-03-15
+parse_date "03/04/2026"                 → 2026-04-03, ambiguous: true
+normalize_phone "+91 98765 43210"       → +919876543210
+parse_vehicle "MH12AB1234"              → MH · Maharashtra · RTO 12 · AB · 1234
 ```
 
 ### Translation memory
 
-Before writing a new string, check whether a near-identical one already exists.
-Reusing it is what keeps a product's voice consistent.
-
 ```
-find_similar "Save changes" --candidates "Save\nSave changes now\nCancel"
-  → Save changes now (0.857) · Save (0.5)
-
-extract_glossary en.json hi.json
-  → save ×2 · "Save → सहेजें", "Save and close → सहेजें और बंद करें"
+find_similar "Save changes" → "Save changes now" (0.857) · "Save" (0.5)
+extract_glossary en.json hi.json → save ×2 · "Save → सहेजें"
 ```
 
 ---
 
 ## Tools
+
+### sci — scientific text
+
+| Tool | What it does |
+|---|---|
+| `parse_quantity` | physical quantity → value, unit, dimension, SI |
+| `convert_unit` | convert between units of the same dimension |
+| `parse_scientific` | `3.2 × 10^5`, `3.2e5`, `3.2E+05` → 320000 |
+| `parse_citation` | DOI, arXiv, PMID, ISBN |
+| `parse_statistic` | p-values, confidence intervals, sample size |
+| `parse_chemical` | formula → composition and molecular weight |
+
+### data — identifiers and text primitives
+
+| Tool | What it does |
+|---|---|
+| `detect_pii` | Aadhaar, PAN, GSTIN, IFSC, UPI, phone, vehicle, email, card |
+| `redact_pii` | replace PII with typed placeholders |
+| `format_number` | lakh/crore grouping, currency, spoken form |
+| `convert_digits` | ASCII ↔ Devanagari, Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati |
+| `normalize_text` | nukta, zero-width, whitespace, digit normalisation |
+| `parse_address` | unstructured Indian address → fields |
+| `parse_date` | Indian dates in eight scripts → ISO, ambiguity flagged |
+| `parse_currency` | `₹1.5 लाख` → 150000 |
+| `normalize_phone` | Indian mobile → E.164 |
+| `parse_vehicle` | registration → state, RTO, series, number |
+| `text_stats` | characters, words, sentences, reading time, script mix |
+| `find_similar` | translation-memory lookup |
+| `extract_glossary` | recurring source terms, with current renderings |
 
 ### see — understand the text
 
@@ -254,24 +256,6 @@ extract_glossary en.json hi.json
 | `generate_test_data` | realistic names, addresses, phones per locale |
 | `list_locales` | supported locales with currency and date order |
 
-### data — Indian identifiers and text primitives
-
-| Tool | What it does |
-|---|---|
-| `detect_pii` | Aadhaar, PAN, GSTIN, IFSC, UPI, phone, vehicle, email, card |
-| `redact_pii` | replace PII with typed placeholders |
-| `format_number` | lakh/crore grouping, currency, spoken form |
-| `convert_digits` | ASCII ↔ Devanagari, Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati |
-| `normalize_text` | nukta, zero-width, whitespace, digit normalisation |
-| `parse_address` | unstructured Indian address → fields |
-| `parse_date` | Indian dates in eight scripts → ISO, with ambiguity flagged |
-| `parse_currency` | "₹1.5 लाख" → 150000 |
-| `normalize_phone` | Indian mobile → E.164 |
-| `parse_vehicle` | registration → state, RTO, series, number |
-| `text_stats` | characters, words, sentences, reading time, script mix |
-| `find_similar` | translation-memory lookup against existing strings |
-| `extract_glossary` | recurring source terms, with current renderings |
-
 ## What `validate_locale` catches
 
 | Code | Severity | Meaning |
@@ -303,10 +287,12 @@ Nested keys are flattened to dotted paths and rebuilt on write.
 
 - **Not a translation service.** `translate` is a draft generator. Run
   `validate_locale` after it, and have a human review anything customer-facing.
-- **Not a grammar checker.** It checks structure — placeholders, plurals,
-  scripts, tags, length — not whether the Hindi reads well.
+- **Not a grammar checker.** It checks structure, not whether the prose reads
+  well.
 - **Not a geocoder.** `parse_address` extracts fields heuristically; it does
   not validate that an address exists.
+- **Not a unit database.** `parse_quantity` covers the units that appear in
+  lab and engineering text, not every unit ever defined.
 
 ## Two tools were removed, on purpose
 
@@ -326,22 +312,22 @@ that actually ships.
 ## Known limits
 
 - `translate` and `transcreate` are only as good as a 1.7B model. Reliable for
-  short UI labels, unreliable for long prose. The placeholder guard retries
-  when a `{name}` is lost, but it cannot judge fluency.
+  short UI labels, unreliable for long prose.
 - `lint_i18n` is regex-based, not an AST. Tuned to avoid noise, so it will miss
   some cases rather than cry wolf.
-- `length_overflow` compares character counts, not rendered width. A proxy for
-  UI overflow, not a measurement.
+- `length_overflow` compares character counts, not rendered width.
 - `parse_address` covers the top metros and state capitals. It will not place a
   village.
 - Aadhaar detection requires a valid Verhoeff checksum, so a mistyped number is
   not reported. That is deliberate: it removes almost all false positives.
+- `parse_quantity` handles compound units like `mg/kg` for dimension reporting
+  but does not convert them.
 
 ## Tests
 
 ```bash
 pip install -e ".[dev]"
-pytest -q            # 126 tests, no network
+pytest -q            # 149 tests, no network
 python tests/e2e.py  # drives the server through a real MCP client
 ```
 

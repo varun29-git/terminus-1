@@ -1,6 +1,6 @@
-"""indic-mcp — the missing standard library for Indic text.
+"""textproof — the missing standard library for Indic text.
 
-Twenty-five tools in five groups:
+Thirty-one tools in six groups:
 
   see    detect_language, transliterate, slugify
   say    translate, transcreate
@@ -10,6 +10,8 @@ Twenty-five tools in five groups:
          normalize_text, parse_address, parse_date, parse_currency,
          normalize_phone, parse_vehicle, text_stats, find_similar,
          extract_glossary
+  sci    parse_quantity, convert_unit, parse_scientific, parse_citation,
+         parse_statistic, parse_chemical
 
 Everything except `say` is deterministic and runs offline. Only `say` needs a
 model, and it says so when one is not running.
@@ -21,19 +23,23 @@ from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
-from . import address, dates, identifiers, lint, locales, normalize, numbers, pii, scripts, testdata, text, validate
+from . import address, dates, identifiers, lint, locales, normalize, numbers, pii, science, scripts, testdata, text, validate
 from .backend import ModelUnavailable, get_backend
 
 server = MCPServer(
-    name="indic-mcp",
+    name="textproof",
     version="0.1.0",
     instructions=(
-        "Indic language layer for coding agents. Use these tools whenever a task "
-        "involves Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi or "
-        "Gujarati text, or when localising an application. "
-        "validate_locale and lint_i18n are deterministic and should be run after "
-        "any localisation change; they catch dropped placeholders, broken ICU "
-        "plurals, script mismatches and UI overflow before a user sees them."
+        "Deterministic text intelligence. Use these tools whenever a task needs "
+        "precise parsing, conversion or validation that a language model cannot "
+        "be trusted to do by eye: physical quantities and unit conversion, "
+        "scientific notation, citations, statistics, chemical formulas, Indian "
+        "PII, dates, currency, phone numbers, vehicle registrations, addresses, "
+        "Unicode normalisation, and localisation validation. "
+        "validate_locale, lint_i18n and detect_pii are deterministic and should "
+        "be run rather than guessed; they catch dropped placeholders, broken ICU "
+        "plurals, script mismatches, UI overflow and personal data before a user "
+        "sees them."
     ),
 )
 
@@ -492,6 +498,73 @@ def extract_glossary(base_path: str, target_path: str = "", min_occurrences: int
         return f"error: {exc}"
     terms = text.extract_glossary(base, target, min_occurrences)
     return _json({"terms": [t.to_dict() for t in terms], "count": len(terms)})
+
+
+
+# ---------------------------------------------------------------------------
+# sci — scientific text primitives
+# ---------------------------------------------------------------------------
+
+@server.tool()
+def parse_quantity(text: str) -> str:
+    """Parse a physical quantity and convert it to SI.
+
+    "5 mg/kg" -> value 5, unit mg/kg, dimension mass/mass.
+    "37 °C"   -> 310.15 K. "3.2 × 10^5 Pa" -> 320000 Pa.
+
+    Covers length, mass, time, volume, amount, concentration, pressure,
+    energy, power, frequency, radioactivity and dose. Deterministic and offline.
+    """
+    return _json(science.parse_quantity(text).to_dict())
+
+
+@server.tool()
+def convert_unit(value: float, from_unit: str, to_unit: str) -> str:
+    """Convert a value between two units of the same dimension.
+
+    convert_unit(5, "mg", "g") -> 0.005 g. Temperature is handled with its
+    offset, so 37 °C -> 310.15 K. Deterministic and offline.
+    """
+    return _json(science.convert(value, from_unit, to_unit))
+
+
+@server.tool()
+def parse_scientific(text: str) -> str:
+    """Parse scientific notation in any common form.
+
+    "3.2 × 10^5", "3.2e5", "3.2E+05" and "3.2 x 10^5" all give 320000.
+    Deterministic and offline.
+    """
+    return _json(science.parse_scientific(text))
+
+
+@server.tool()
+def parse_citation(text: str) -> str:
+    """Extract citation identifiers from a reference string.
+
+    Finds DOI, arXiv, PMID and ISBN. Use to validate a bibliography or to
+    resolve references before an agent cites them. Deterministic and offline.
+    """
+    return _json(science.parse_citation(text))
+
+
+@server.tool()
+def parse_statistic(text: str) -> str:
+    """Extract statistical notation: p-values, confidence intervals, sample size.
+
+    "p < 0.05, 95% CI [1.2, 3.4], n = 120" -> all three, structured.
+    Deterministic and offline.
+    """
+    return _json(science.parse_statistic(text))
+
+
+@server.tool()
+def parse_chemical(text: str) -> str:
+    """Parse a chemical formula into its composition and molecular weight.
+
+    "C6H12O6" -> C 6, H 12, O 6, 180.156 g/mol. Deterministic and offline.
+    """
+    return _json(science.parse_chemical(text))
 
 
 def main() -> None:

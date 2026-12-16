@@ -3,14 +3,14 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "indic-mcp"
+name = "textproof"
 version = "0.1.0"
-description = "The Indic language layer for AI agents: detect, transliterate, localise, validate and lint eight Indian languages."
+description = "Deterministic text intelligence for AI agents: parse, validate and convert the text that LLMs cannot reason about precisely."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Compact Intelligence" }]
-keywords = ["mcp", "i18n", "l10n", "indic", "hindi", "tamil", "localisation"]
+keywords = ["mcp", "i18n", "l10n", "indic", "units", "citations", "pii", "parsing", "validation"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Internationalization",
@@ -22,7 +22,7 @@ yaml = ["pyyaml"]
 dev = ["pytest", "pyyaml"]
 
 [project.scripts]
-indic-mcp = "indic_mcp.server:main"
+textproof = "textproof.server:main"
 
 [project.urls]
 Homepage = "https://github.com/varun29-git/terminus-1"

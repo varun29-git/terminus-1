@@ -1,4 +1,4 @@
-"""End-to-end test: drive indic-mcp through a real MCP client over stdio."""
+"""End-to-end test: drive textproof through a real MCP client over stdio."""
 import asyncio
 import json
 import sys
@@ -14,7 +14,7 @@ DEMO = ROOT / "demo" / "app"
 async def main() -> int:
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "indic_mcp.server"],
+        args=["-m", "textproof.server"],
         env={"PYTHONPATH": str(ROOT / "src")},
     )
     async with stdio_client(params) as (read, write):
