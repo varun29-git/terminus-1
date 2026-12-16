@@ -34,6 +34,7 @@ The llama.cpp family (GGUF) and MLX are the paths that work end to end.
 | OpenCode | `integrations/opencode/` | ✅ config |
 | Continue.dev | `integrations/continue/` | ✅ config |
 | Cline / Roo Code / Aider | `integrations/cline/` | ✅ doc |
+| **MCP (Claude, Cursor, VS Code, Cline)** | `integrations/mcp/` | ✅ built + tested, 13 tools |
 
 ## Serving
 

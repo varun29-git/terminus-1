@@ -1,0 +1,18 @@
+{
+  "checkout": {
+    "title": "Checkout",
+    "greeting": "Hello, {name}!",
+    "items": "{count, plural, one{# item} other{# items}}",
+    "total": "Total: {amount}",
+    "pay": "Pay now",
+    "terms": "By continuing you agree to our <b>Terms of Service</b>.",
+    "delivery": "Your order will arrive in 3-5 business days.",
+    "support": "Need help? Contact support.",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "errors": {
+    "card_declined": "Your card was declined. Try another payment method.",
+    "network": "Network error. Please retry."
+  }
+}
