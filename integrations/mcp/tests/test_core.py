@@ -445,3 +445,114 @@ def test_parse_address_missing_pincode():
     assert a.city == "Bengaluru"
     assert a.pincode is None
     assert "pincode" in address.summarize(a)["missing"]
+
+
+# ---------------------------------------------------------------------------
+# dates
+# ---------------------------------------------------------------------------
+
+from indic_mcp import dates  # noqa: E402
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("15 March 2026", "2026-03-15"),
+    ("March 15, 2026", "2026-03-15"),
+    ("15/03/2026", "2026-03-15"),
+    ("2026-03-15", "2026-03-15"),
+    ("15-3-26", "2026-03-15"),
+    ("१५ मार्च २०२६", "2026-03-15"),
+    ("१५/०३/२०२६", "2026-03-15"),
+    ("१५ மார்ச் २०२६", "2026-03-15"),
+])
+def test_parse_date(text, expected):
+    assert dates.parse(text).iso == expected
+
+
+def test_parse_date_ambiguous_is_flagged():
+    d = dates.parse("03/04/2026")
+    assert d.iso == "2026-04-03"   # day-first, Indian convention
+    assert d.ambiguous is True
+
+
+def test_parse_date_unambiguous_month_first():
+    # 25/12/2026 cannot be month-first, so no ambiguity flag.
+    d = dates.parse("25/12/2026")
+    assert d.iso == "2026-12-25"
+    assert d.ambiguous is False
+
+
+def test_parse_date_relative():
+    d = dates.parse("आज")
+    assert d.iso is None
+    assert "relative" in (d.note or "")
+
+
+def test_parse_date_none():
+    assert dates.parse("no date here").iso is None
+
+
+def test_to_indian():
+    assert dates.to_indian("2026-03-15") == "15/03/2026"
+
+
+# ---------------------------------------------------------------------------
+# identifiers
+# ---------------------------------------------------------------------------
+
+from indic_mcp import identifiers  # noqa: E402
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("₹1.5 लाख", 150000.0),
+    ("2 crore", 20000000.0),
+    ("Rs 45,000", 45000.0),
+    ("₹12,34,567", 1234567.0),
+    ("1.5 lakh rupees", 150000.0),
+    ("₹500", 500.0),
+    ("५०० रुपये", 500.0),
+])
+def test_parse_currency(text, expected):
+    assert identifiers.parse_currency(text).amount == expected
+
+
+def test_parse_currency_none():
+    assert identifiers.parse_currency("no money").amount is None
+
+
+@pytest.mark.parametrize("text", [
+    "+91 98765 43210", "09876543210", "9876543210", "+91-98765-43210",
+])
+def test_normalize_phone(text):
+    p = identifiers.normalize_phone(text)
+    assert p.e164 == "+919876543210"
+    assert p.valid is True
+
+
+def test_normalize_phone_rejects_invalid():
+    assert identifiers.normalize_phone("12345").valid is False
+    assert identifiers.normalize_phone("5876543210").valid is False
+
+
+def test_parse_vehicle_standard():
+    v = identifiers.parse_vehicle("MH12AB1234")
+    assert (v.state_code, v.state, v.rto, v.series, v.number) == (
+        "MH", "Maharashtra", "12", "AB", "1234")
+    assert v.valid is True
+
+
+def test_parse_vehicle_delhi_split_series():
+    v = identifiers.parse_vehicle("DL 3C AB 1234")
+    assert v.state_code == "DL"
+    assert v.rto == "3"
+    assert v.number == "1234"
+
+
+def test_parse_vehicle_bharat_series():
+    v = identifiers.parse_vehicle("21BH1234AB")
+    assert v.kind == "bharat"
+    assert v.number == "1234"
+
+
+def test_parse_vehicle_unknown_state():
+    v = identifiers.parse_vehicle("ZZ01AB1234")
+    assert v.valid is False

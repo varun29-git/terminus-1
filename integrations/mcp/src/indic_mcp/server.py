@@ -1,13 +1,14 @@
 """indic-mcp — the missing standard library for Indic text.
 
-Eighteen tools in five groups:
+Twenty-two tools in five groups:
 
   see    detect_language, transliterate, slugify
   say    translate, transcreate
   ship   audit_locales, validate_locale, check_string, check_consistency
   catch  lint_i18n, generate_test_data, list_locales
   data   detect_pii, redact_pii, format_number, convert_digits,
-         normalize_text, parse_address
+         normalize_text, parse_address, parse_date, parse_currency,
+         normalize_phone, parse_vehicle
 
 Everything except `say` is deterministic and runs offline. Only `say` needs a
 model, and it says so when one is not running.
@@ -19,7 +20,7 @@ from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
-from . import address, lint, locales, normalize, numbers, pii, scripts, testdata, validate
+from . import address, dates, identifiers, lint, locales, normalize, numbers, pii, scripts, testdata, validate
 from .backend import ModelUnavailable, get_backend
 
 server = MCPServer(
@@ -400,6 +401,52 @@ def parse_address(text: str) -> str:
     """
     addr = address.parse(text)
     return _json({"fields": addr.to_dict(), "summary": address.summarize(addr)})
+
+
+@server.tool()
+def parse_date(text: str) -> str:
+    """Parse an Indian date into ISO format.
+
+    Handles "15 March 2026", "१५ मार्च २०२६", "15/03/2026", "15-3-26",
+    "2026-03-15" and relative words like आज / कल.
+
+    Indian dates are day-first. When a numeric date is genuinely ambiguous
+    (03/04/2026), it is read day-first and flagged rather than silently
+    guessed. Deterministic and offline.
+    """
+    return _json(dates.parse(text).to_dict())
+
+
+@server.tool()
+def parse_currency(text: str) -> str:
+    """Parse an Indian money expression into a number.
+
+    "₹1.5 लाख" -> 150000, "2 crore" -> 20000000, "Rs 45,000" -> 45000.
+    Understands lakh/crore/thousand in eight scripts. Deterministic and offline.
+    """
+    return _json(identifiers.parse_currency(text).to_dict())
+
+
+@server.tool()
+def normalize_phone(text: str) -> str:
+    """Normalise an Indian mobile number to E.164 (+91XXXXXXXXXX).
+
+    Accepts +91, a leading 0, spaces and hyphens. Rejects numbers that are not
+    valid Indian mobiles (must start 6-9 and be 10 digits).
+    Deterministic and offline.
+    """
+    return _json(identifiers.normalize_phone(text).to_dict())
+
+
+@server.tool()
+def parse_vehicle(text: str) -> str:
+    """Parse an Indian vehicle registration into its parts.
+
+    MH12AB1234 -> state MH (Maharashtra), RTO 12, series AB, number 1234.
+    Also handles the Bharat series (21BH1234AB) and Delhi's split series
+    (DL 3C AB 1234). Deterministic and offline.
+    """
+    return _json(identifiers.parse_vehicle(text).to_dict())
 
 
 def main() -> None:

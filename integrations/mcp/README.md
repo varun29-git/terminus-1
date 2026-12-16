@@ -10,7 +10,7 @@ formatting, PII detection. Indic languages don't. So Indian products ship with
 because they're written in Devanagari, and Hindi translations that silently
 drop a `{name}` placeholder.
 
-`indic-mcp` gives an AI agent that missing layer. **Eighteen tools, eight
+`indic-mcp` gives an AI agent that missing layer. **Twenty-two tools, eight
 Indian languages, and only two of them need a model.**
 
 ```
@@ -50,7 +50,7 @@ actually work in Hindi rather than merely display Hindi.
 
 | Layer | Does | Runs |
 |---|---|---|
-| **Deterministic** (16 tools) | detection, transliteration, validation, linting, PII, numbers, addresses, normalisation | offline, instant, reproducible |
+| **Deterministic** (20 tools) | detection, transliteration, validation, linting, PII, numbers, addresses, normalisation | offline, instant, reproducible |
 | **Model** (2 tools) | translation, transcreation | needs an endpoint |
 
 Everything checkable is checked by code. The model is only asked to *generate*,
@@ -70,7 +70,7 @@ cd terminus-1/integrations/mcp && pip install -e .
 
 Once published to PyPI, `uvx indic-mcp` will be the one-liner.
 
-Sixteen tools work immediately. For `translate` and `transcreate`, point it at
+Twenty tools work immediately. For `translate` and `transcreate`, point it at
 any OpenAI-compatible server:
 
 ```bash
@@ -173,6 +173,27 @@ format_number 1234567 --style indian    → 12,34,567
 format_number 1234567 --style currency  → ₹12,34,567
 format_number 1234567 --style spoken    → 12.35 lakh
 convert_digits १२३ --to ascii           → 123
+parse_currency "₹1.5 लाख"               → 150000
+```
+
+### Dates
+
+Indian dates are day-first, and `03/04/2026` is genuinely ambiguous. The
+parser reads day-first and **flags the ambiguity** rather than guessing
+silently — the bug that swaps day and month ships for years.
+
+```
+parse_date "१५ मार्च २०२६"   → 2026-03-15
+parse_date "15-3-26"        → 2026-03-15
+parse_date "03/04/2026"     → 2026-04-03, ambiguous: true
+```
+
+### Identity and logistics
+
+```
+normalize_phone "+91 98765 43210"  → +919876543210
+parse_vehicle   "MH12AB1234"       → MH · Maharashtra · RTO 12 · AB · 1234
+parse_vehicle   "21BH1234AB"       → Bharat series, year 2021
 ```
 
 ### Testing
@@ -230,6 +251,10 @@ generate_test_data ta full_name 5   → கார்த்திக் கிர
 | `convert_digits` | ASCII ↔ Devanagari, Bengali, Tamil, Telugu, Kannada, Malayalam, Gujarati |
 | `normalize_text` | nukta, zero-width, whitespace, digit normalisation |
 | `parse_address` | unstructured Indian address → fields |
+| `parse_date` | Indian dates in eight scripts → ISO, with ambiguity flagged |
+| `parse_currency` | "₹1.5 लाख" → 150000 |
+| `normalize_phone` | Indian mobile → E.164 |
+| `parse_vehicle` | registration → state, RTO, series, number |
 
 ## What `validate_locale` catches
 
@@ -300,7 +325,7 @@ that actually ships.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q            # 86 tests, no network
+pytest -q            # 116 tests, no network
 python tests/e2e.py  # drives the server through a real MCP client
 ```
 
