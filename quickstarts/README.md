@@ -14,6 +14,42 @@ runtimes.
 The GGUF files embed the chat template, so the runtimes below pick up the
 `<|System|>…<|User|>…<|Bot|>` format automatically.
 
+## Check your setup first
+
+Terminus 1 fails in ways that look like success: the wrong transformers
+version loads without error and then generates `IIIIII…`, and thinking mode
+returns an empty string because the token budget went to the reasoning block.
+Neither raises an exception.
+
+Run the doctor before anything else:
+
+```bash
+python terminus_doctor.py --ollama        # if you use Ollama
+python terminus_doctor.py --gguf FILE     # if you use llama.cpp
+python terminus_doctor.py --hf            # if you use transformers
+```
+
+It checks Python, the transformers version, that the model loads, and then
+runs three behaviour tests: identity, thinking mode, and Hindi. Every failure
+prints the exact fix. Exit code 0 means you are good.
+
+```
+Terminus 1 doctor
+  Darwin arm64, Python 3.13.13
+
+Environment
+  [PASS] Python >= 3.10 — found 3.13
+  [PASS] Ollama reachable — 2 model(s)
+  [PASS] Terminus 1 pulled — varundaiyame/terminus-1:latest
+
+Behaviour
+  [PASS] Identity check — I'm Terminus 1, an AI assistant developed by Compact Intelligence.
+  [PASS] Thinking mode — correct: 391
+  [PASS] Hindi check — 26 Devanagari characters
+
+6/6 checks passed
+```
+
 ## Requirements (transformers path)
 
 The BF16 path needs **Python ≥ 3.10** and **`transformers==5.19.0`**:
@@ -121,7 +157,7 @@ Then select `terminus-1` in the model dropdown.
 ```python
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "compactintelligence-ai/terminus-1"
+model_id = "compactintelligence-ai/Terminus-1"
 tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(
     model_id, trust_remote_code=True, dtype="bfloat16", device_map="auto")
