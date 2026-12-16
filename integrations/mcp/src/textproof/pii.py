@@ -12,7 +12,7 @@ checksum, which removes almost all false positives from random 12-digit runs.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 
 from .numbers import to_ascii_digits
 

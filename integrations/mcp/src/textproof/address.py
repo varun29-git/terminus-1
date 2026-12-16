@@ -11,7 +11,7 @@ Works on Latin and Devanagari input.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
 
 from .numbers import to_ascii_digits
 

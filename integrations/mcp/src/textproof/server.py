@@ -18,12 +18,27 @@ model, and it says so when one is not running.
 """
 from __future__ import annotations
 
+import functools
 import json
-from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
 
-from . import address, dates, identifiers, lint, locales, normalize, numbers, pii, science, scripts, testdata, text, validate
+from . import (
+    address,
+    dates,
+    guard,
+    identifiers,
+    lint,
+    locales,
+    normalize,
+    numbers,
+    pii,
+    science,
+    scripts,
+    testdata,
+    text,
+    validate,
+)
 from .backend import ModelUnavailable, get_backend
 
 server = MCPServer(
@@ -48,11 +63,33 @@ def _json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=2)
 
 
+def safe(fn):
+    """Guarantee a tool never raises and never does unbounded work.
+
+    Every string argument is length-checked, and any exception becomes a
+    readable error string. An agent should never see a traceback, and a
+    malformed call should never take the server down.
+    """
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            for value in list(args) + list(kwargs.values()):
+                if isinstance(value, str):
+                    guard.check_text(value)
+            return fn(*args, **kwargs)
+        except guard.GuardError as exc:
+            return f"error: {exc}"
+        except Exception as exc:  # noqa: BLE001 - the point is to contain it
+            return f"error: {type(exc).__name__}: {exc}"
+    return wrapper
+
+
 # ---------------------------------------------------------------------------
 # see
 # ---------------------------------------------------------------------------
 
 @server.tool()
+@safe
 def detect_language(text: str) -> str:
     """Identify the script and candidate languages of a string.
 
@@ -65,6 +102,7 @@ def detect_language(text: str) -> str:
 
 
 @server.tool()
+@safe
 def transliterate(text: str, direction: str = "romanize") -> str:
     """Convert between Devanagari and Latin script (ISO 15919).
 
@@ -82,6 +120,7 @@ def transliterate(text: str, direction: str = "romanize") -> str:
 
 
 @server.tool()
+@safe
 def slugify(text: str) -> str:
     """Turn Indic text into an ASCII slug suitable for URLs and filenames.
 
@@ -95,6 +134,7 @@ def slugify(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 @server.tool()
+@safe
 def translate(text: str, target: str, register: str = "neutral", glossary: str = "") -> str:
     """Translate a UI string into an Indic language.
 
@@ -118,6 +158,7 @@ def translate(text: str, target: str, register: str = "neutral", glossary: str =
 
 
 @server.tool()
+@safe
 def transcreate(text: str, target: str, tone: str = "friendly") -> str:
     """Rewrite a message for an Indian audience rather than translating it literally.
 
@@ -136,6 +177,7 @@ def transcreate(text: str, target: str, tone: str = "friendly") -> str:
 # ---------------------------------------------------------------------------
 
 @server.tool()
+@safe
 def audit_locales(path: str) -> str:
     """Inventory the locale files under a directory and report coverage.
 
@@ -145,9 +187,7 @@ def audit_locales(path: str) -> str:
 
     Deterministic and offline. Run this first when asked to localise a project.
     """
-    root = Path(path)
-    if not root.exists():
-        return f"error: path not found: {path}"
+    root = guard.check_path(path)
     files = locales.find_locale_files(root)
     if not files:
         return _json({"path": str(root), "files": [], "note": "no locale files found"})
@@ -181,6 +221,7 @@ def audit_locales(path: str) -> str:
 
 
 @server.tool()
+@safe
 def validate_locale(base_path: str, target_path: str, locale: str = "", length_threshold: float = 1.6) -> str:
     """Check a translation file against its base locale and return diagnostics.
 
@@ -199,8 +240,8 @@ def validate_locale(base_path: str, target_path: str, locale: str = "", length_t
     localisation change.
     """
     try:
-        base = locales.load_locale(base_path)
-        target = locales.load_locale(target_path)
+        base = locales.load_locale(guard.check_path(base_path))
+        target = locales.load_locale(guard.check_path(target_path))
     except Exception as exc:
         return f"error: {exc}"
 
@@ -216,6 +257,7 @@ def validate_locale(base_path: str, target_path: str, locale: str = "", length_t
 
 
 @server.tool()
+@safe
 def check_string(text: str, locale: str, base: str = "") -> str:
     """Run diagnostics on a single string, optionally against its English source.
 
@@ -232,6 +274,7 @@ def check_string(text: str, locale: str, base: str = "") -> str:
 # ---------------------------------------------------------------------------
 
 @server.tool()
+@safe
 def lint_i18n(path: str) -> str:
     """Scan source code for localisation anti-patterns.
 
@@ -243,8 +286,8 @@ def lint_i18n(path: str) -> str:
     the pattern it matched so you can judge it in one glance.
     """
     try:
-        findings = lint.lint_tree(path)
-    except FileNotFoundError as exc:
+        findings = lint.lint_tree(guard.check_path(path))
+    except Exception as exc:
         return f"error: {exc}"
     return _json({
         "path": path,
@@ -254,6 +297,7 @@ def lint_i18n(path: str) -> str:
 
 
 @server.tool()
+@safe
 def check_consistency(base_path: str, target_path: str) -> str:
     """Find source strings that were translated inconsistently.
 
@@ -264,8 +308,8 @@ def check_consistency(base_path: str, target_path: str) -> str:
     Deterministic and offline. Run alongside validate_locale.
     """
     try:
-        base = locales.load_locale(base_path)
-        target = locales.load_locale(target_path)
+        base = locales.load_locale(guard.check_path(base_path))
+        target = locales.load_locale(guard.check_path(target_path))
     except Exception as exc:
         return f"error: {exc}"
 
@@ -279,6 +323,7 @@ def check_consistency(base_path: str, target_path: str) -> str:
 
 
 @server.tool()
+@safe
 def generate_test_data(locale: str, kind: str = "full_name", count: int = 5, seed: int = 0) -> str:
     """Generate realistic test data for a locale.
 
@@ -296,6 +341,7 @@ def generate_test_data(locale: str, kind: str = "full_name", count: int = 5, see
 
 
 @server.tool()
+@safe
 def list_locales() -> str:
     """List the locales this server supports, with currency and date order."""
     return _json({"locales": testdata.locales()})
@@ -306,6 +352,7 @@ def list_locales() -> str:
 # ---------------------------------------------------------------------------
 
 @server.tool()
+@safe
 def detect_pii(text: str, types: str = "") -> str:
     """Find Indian personal data in a string, including Indic-script digits.
 
@@ -325,6 +372,7 @@ def detect_pii(text: str, types: str = "") -> str:
 
 
 @server.tool()
+@safe
 def redact_pii(text: str, types: str = "") -> str:
     """Replace Indian personal data with typed placeholders.
 
@@ -341,6 +389,7 @@ def redact_pii(text: str, types: str = "") -> str:
 
 
 @server.tool()
+@safe
 def format_number(value: str, style: str = "indian") -> str:
     """Format a number the Indian way.
 
@@ -363,6 +412,7 @@ def format_number(value: str, style: str = "indian") -> str:
 
 
 @server.tool()
+@safe
 def convert_digits(text: str, to: str = "ascii") -> str:
     """Convert between ASCII and Indic digits.
 
@@ -379,6 +429,7 @@ def convert_digits(text: str, to: str = "ascii") -> str:
 
 
 @server.tool()
+@safe
 def normalize_text(text: str, ascii_digits: bool = False) -> str:
     """Canonicalise Indic text so equal-looking strings compare equal.
 
@@ -396,6 +447,7 @@ def normalize_text(text: str, ascii_digits: bool = False) -> str:
 
 
 @server.tool()
+@safe
 def parse_address(text: str) -> str:
     """Parse an unstructured Indian address into fields.
 
@@ -411,6 +463,7 @@ def parse_address(text: str) -> str:
 
 
 @server.tool()
+@safe
 def parse_date(text: str) -> str:
     """Parse an Indian date into ISO format.
 
@@ -425,6 +478,7 @@ def parse_date(text: str) -> str:
 
 
 @server.tool()
+@safe
 def parse_currency(text: str) -> str:
     """Parse an Indian money expression into a number.
 
@@ -435,6 +489,7 @@ def parse_currency(text: str) -> str:
 
 
 @server.tool()
+@safe
 def normalize_phone(text: str) -> str:
     """Normalise an Indian mobile number to E.164 (+91XXXXXXXXXX).
 
@@ -446,6 +501,7 @@ def normalize_phone(text: str) -> str:
 
 
 @server.tool()
+@safe
 def parse_vehicle(text: str) -> str:
     """Parse an Indian vehicle registration into its parts.
 
@@ -457,6 +513,7 @@ def parse_vehicle(text: str) -> str:
 
 
 @server.tool()
+@safe
 def text_stats(content: str) -> str:
     """Count characters, words and sentences, and estimate reading time.
 
@@ -468,6 +525,7 @@ def text_stats(content: str) -> str:
 
 
 @server.tool()
+@safe
 def find_similar(query: str, candidates: str, limit: int = 5, threshold: float = 0.5) -> str:
     """Find the closest existing strings to a new one — a translation memory lookup.
 
@@ -482,6 +540,7 @@ def find_similar(query: str, candidates: str, limit: int = 5, threshold: float =
 
 
 @server.tool()
+@safe
 def extract_glossary(base_path: str, target_path: str = "", min_occurrences: int = 2) -> str:
     """Find source terms that recur across a locale file.
 
@@ -492,8 +551,8 @@ def extract_glossary(base_path: str, target_path: str = "", min_occurrences: int
     Deterministic and offline.
     """
     try:
-        base = locales.load_locale(base_path)
-        target = locales.load_locale(target_path) if target_path else None
+        base = locales.load_locale(guard.check_path(base_path))
+        target = locales.load_locale(guard.check_path(target_path)) if target_path else None
     except Exception as exc:
         return f"error: {exc}"
     terms = text.extract_glossary(base, target, min_occurrences)
@@ -506,6 +565,7 @@ def extract_glossary(base_path: str, target_path: str = "", min_occurrences: int
 # ---------------------------------------------------------------------------
 
 @server.tool()
+@safe
 def parse_quantity(text: str) -> str:
     """Parse a physical quantity and convert it to SI.
 
@@ -519,6 +579,7 @@ def parse_quantity(text: str) -> str:
 
 
 @server.tool()
+@safe
 def convert_unit(value: float, from_unit: str, to_unit: str) -> str:
     """Convert a value between two units of the same dimension.
 
@@ -529,6 +590,7 @@ def convert_unit(value: float, from_unit: str, to_unit: str) -> str:
 
 
 @server.tool()
+@safe
 def parse_scientific(text: str) -> str:
     """Parse scientific notation in any common form.
 
@@ -539,6 +601,7 @@ def parse_scientific(text: str) -> str:
 
 
 @server.tool()
+@safe
 def parse_citation(text: str) -> str:
     """Extract citation identifiers from a reference string.
 
@@ -549,6 +612,7 @@ def parse_citation(text: str) -> str:
 
 
 @server.tool()
+@safe
 def parse_statistic(text: str) -> str:
     """Extract statistical notation: p-values, confidence intervals, sample size.
 
@@ -559,6 +623,7 @@ def parse_statistic(text: str) -> str:
 
 
 @server.tool()
+@safe
 def parse_chemical(text: str) -> str:
     """Parse a chemical formula into its composition and molecular weight.
 

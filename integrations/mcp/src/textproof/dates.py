@@ -11,7 +11,7 @@ numeric date is genuinely ambiguous rather than guessing silently.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 
 from .numbers import to_ascii_digits
 
@@ -45,8 +45,8 @@ ISO_RE = re.compile(r"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)")
 NUMERIC_RE = re.compile(r"(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})(?!\d)")
 # Month names contain combining marks (the virama in मार्च), which Python's
 # \w excludes, so match any non-space non-digit run instead.
-DMY_NAMED_RE = re.compile(r"(?<!\d)(\d{1,2})\s+([^\s\d.,]+)\.?\s+(\d{4})(?!\d)", re.UNICODE)
-MDY_NAMED_RE = re.compile(r"([^\s\d.,]+)\.?\s+(\d{1,2}),?\s+(\d{4})", re.UNICODE)
+DMY_NAMED_RE = re.compile(r"(?<!\d)(\d{1,2})\s+([^\s\d.,]{1,20})\.?\s+(\d{4})(?!\d)", re.UNICODE)
+MDY_NAMED_RE = re.compile(r"([^\s\d.,]{1,20})\.?\s+(\d{1,2}),?\s+(\d{4})", re.UNICODE)
 
 
 @dataclass

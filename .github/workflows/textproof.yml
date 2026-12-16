@@ -1,0 +1,76 @@
+name: textproof
+
+on:
+  push:
+    paths:
+      - "integrations/mcp/**"
+      - ".github/workflows/textproof.yml"
+  pull_request:
+    paths:
+      - "integrations/mcp/**"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: integrations/mcp
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Unit tests
+        run: pytest -q --tb=short
+
+      - name: Server starts and lists tools
+        run: |
+          python - <<'PY'
+          import asyncio, sys
+          sys.path.insert(0, "src")
+          from textproof import server
+          tools = asyncio.run(server.server.list_tools())
+          assert len(tools) == 31, f"expected 31 tools, got {len(tools)}"
+          names = {t.name for t in tools}
+          for required in ("validate_locale", "detect_pii", "parse_quantity", "parse_chemical"):
+              assert required in names, f"missing tool {required}"
+          print(f"{len(tools)} tools registered")
+          PY
+
+      - name: End-to-end over stdio
+        run: python tests/e2e.py
+
+      - name: Build wheel
+        run: |
+          pip install build
+          python -m build --wheel
+          ls -lh dist/
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" ruff
+      - name: Ruff
+        run: ruff check src tests --select E,F,W,I --ignore E501

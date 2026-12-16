@@ -8,7 +8,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from textproof import lint, locales, scripts, testdata, validate  # noqa: E402
 
-
 # ---------------------------------------------------------------------------
 # scripts
 # ---------------------------------------------------------------------------
@@ -357,7 +356,7 @@ def test_verhoeff():
 
 def test_detect_aadhaar_latin_and_devanagari():
     latin = pii.detect(f"Aadhaar {VALID_AADHAAR}")
-    dev = pii.detect(f"आधार २३४५ ६७८९ ०१२४")
+    dev = pii.detect("आधार २३४५ ६७८९ ०१२४")
     assert [m.type for m in latin] == ["aadhaar"]
     assert [m.type for m in dev] == ["aadhaar"]
 
@@ -373,7 +372,7 @@ def test_detect_ignores_plain_numbers():
 
 
 def test_redact_replaces_with_type():
-    red, matches = pii.redact(f"PAN ABCDE1234F")
+    red, matches = pii.redact("PAN ABCDE1234F")
     assert "ABCDE1234F" not in red
     assert "[PAN]" in red
     assert len(matches) == 1
@@ -713,3 +712,137 @@ def test_parse_chemical(formula, mw):
 def test_parse_chemical_composition():
     out = science.parse_chemical("C6H12O6")
     assert out["composition"] == {"C": 6, "H": 12, "O": 6}
+
+
+# ---------------------------------------------------------------------------
+# guards
+# ---------------------------------------------------------------------------
+
+import time  # noqa: E402
+
+from textproof import guard  # noqa: E402
+
+
+def test_check_text_accepts_normal():
+    assert guard.check_text("hello") == "hello"
+
+
+def test_check_text_rejects_oversize():
+    with pytest.raises(guard.GuardError):
+        guard.check_text("x" * (guard.MAX_TEXT + 1))
+
+
+def test_check_text_rejects_non_string():
+    with pytest.raises(guard.GuardError):
+        guard.check_text(123)  # type: ignore[arg-type]
+
+
+def test_check_path_rejects_outside_cwd():
+    with pytest.raises(guard.GuardError):
+        guard.check_path("/etc")
+
+
+def test_check_path_rejects_ssh():
+    with pytest.raises(guard.GuardError):
+        guard.check_path("~/.ssh/id_rsa", must_exist=False)
+
+
+def test_check_path_rejects_env_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text("SECRET=1")
+    with pytest.raises(guard.GuardError):
+        guard.check_path(str(tmp_path / ".env"))
+
+
+def test_check_path_accepts_inside_cwd(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    f = tmp_path / "hi.json"
+    f.write_text("{}")
+    assert guard.check_path(str(f)) == f.resolve()
+
+
+# ---------------------------------------------------------------------------
+# performance regressions
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("payload", [
+    "क" * 50_000,
+    "x" * 50_000,
+    "a" * 20_000 + "!",
+    "1" * 50_000,
+])
+def test_date_parse_is_not_quadratic(payload):
+    """Regression: an unbounded month-name run made this O(n^2) at 62s."""
+    start = time.perf_counter()
+    dates.parse(payload)
+    assert time.perf_counter() - start < 1.0
+
+
+@pytest.mark.parametrize("payload", ["क" * 50_000, "x" * 50_000, "1" * 50_000])
+def test_quantity_parse_is_bounded(payload):
+    start = time.perf_counter()
+    science.parse_quantity(payload)
+    assert time.perf_counter() - start < 1.0
+
+
+# ---------------------------------------------------------------------------
+# no-crash sweep
+# ---------------------------------------------------------------------------
+
+ADVERSARIAL = [
+    "", "   ", "\n\n", "a\x00b", "a\ud800b", "\u202eabc\u202c",
+    "\u0301\u0302", "🙏🏽 नमस्ते 🎉", "Hello नमस्ते வணக்கம் 안녕",
+    "12345678901234567890", "!@#$%^&*()", '{"a":{"b":"c"}}',
+    "{" * 200 + "}" * 200, "x" * 5_000,
+]
+
+ALL_PARSERS = [
+    scripts.detect, scripts.romanize, scripts.slugify,
+    validate.extract_placeholders, pii.detect, pii.redact,
+    normalize.normalize, normalize.search_key, address.parse,
+    dates.parse, identifiers.parse_currency, identifiers.normalize_phone,
+    identifiers.parse_vehicle, text.stats, science.parse_quantity,
+    science.parse_scientific, science.parse_citation,
+    science.parse_statistic, science.parse_chemical,
+]
+
+
+@pytest.mark.parametrize("payload", ADVERSARIAL)
+def test_no_parser_raises(payload):
+    for fn in ALL_PARSERS:
+        fn(payload)  # must not raise
+
+
+# ---------------------------------------------------------------------------
+# reference values (IUPAC / NIST)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("formula,mw", [
+    ("H2O", 18.015), ("CO2", 44.009), ("NH3", 17.031), ("CH4", 16.043),
+    ("C6H12O6", 180.156), ("NaCl", 58.44), ("H2SO4", 98.079),
+    ("CaCO3", 100.086), ("C2H5OH", 46.068), ("C8H9NO2", 151.163),
+])
+def test_molecular_weight_matches_iupac(formula, mw):
+    assert science.parse_chemical(formula)["molecular_weight"] == pytest.approx(mw, abs=0.01)
+
+
+@pytest.mark.parametrize("value,frm,to,expected", [
+    (1, "km", "m", 1000.0),
+    (1, "mi", "m", 1609.344),
+    (1, "atm", "Pa", 101325.0),
+    (1, "cal", "J", 4.184),
+    (1, "lb", "kg", 0.45359237),
+    (1, "in", "cm", 2.54),
+    (1, "kWh", "J", 3.6e6),
+    (1, "bar", "Pa", 1e5),
+])
+def test_unit_conversion_matches_nist(value, frm, to, expected):
+    assert science.convert(value, frm, to)["value"] == pytest.approx(expected, rel=1e-9)
+
+
+@pytest.mark.parametrize("value,expected", [
+    (1000, "1,000"), (100000, "1,00,000"), (1000000, "10,00,000"),
+    (10000000, "1,00,00,000"), (123456789, "12,34,56,789"),
+])
+def test_indian_grouping_reference(value, expected):
+    assert numbers.format_indian(value) == expected

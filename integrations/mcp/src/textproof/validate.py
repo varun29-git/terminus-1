@@ -8,7 +8,7 @@ worse than no validator.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from typing import Iterable
 
 from .scripts import LANGUAGE_SCRIPT, SCRIPT_NAMES, profile_scripts

@@ -14,7 +14,7 @@ All deterministic.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from difflib import SequenceMatcher
 
 from .normalize import search_key

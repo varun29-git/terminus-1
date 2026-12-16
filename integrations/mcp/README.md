@@ -309,6 +309,24 @@ A tool that returns confident nonsense is worse than no tool. `check_consistency
 replaced `roundtrip_check`: deterministic, no model, and it catches a defect
 that actually ships.
 
+## Robustness
+
+An MCP server runs with your permissions and is driven by a model, so it is
+built to fail safely rather than to assume good input.
+
+| Guard | Behaviour |
+|---|---|
+| **Input size** | every string argument is capped at 200,000 characters; over that the tool returns an error instead of stalling |
+| **Path confinement** | file-reading tools refuse paths outside the working directory unless `TEXTPROOF_ALLOW_ANY_PATH=1` |
+| **Credential refusal** | `.env`, `id_rsa`, `*.pem`, `*.key` and anything under `.ssh`, `.aws`, `.gnupg`, `.kube` is refused regardless of path |
+| **File size** | locale files over 8 MB are refused (`TEXTPROOF_MAX_FILE_BYTES`) |
+| **No crashes** | every tool is wrapped: any exception becomes a readable `error:` string, never a traceback |
+| **Bounded time** | regexes are written to avoid catastrophic backtracking; a 50,000-character input parses in under 0.1 s |
+
+The last point is not theoretical. An early build had an unbounded month-name
+run in the date parser that took **62 seconds** on a 50,000-character string —
+O(n²) backtracking. It is now 0.077 s, and a regression test asserts the bound.
+
 ## Known limits
 
 - `translate` and `transcreate` are only as good as a 1.7B model. Reliable for
@@ -327,7 +345,7 @@ that actually ships.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q            # 149 tests, no network
+pytest -q            # 200 tests, no network
 python tests/e2e.py  # drives the server through a real MCP client
 ```
 

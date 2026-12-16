@@ -12,7 +12,7 @@ identifiers, statistical notation, and chemical formulas.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass
 
 # ---------------------------------------------------------------------------
 # Units
@@ -79,7 +79,7 @@ TEMPERATURE = {"K", "°C", "C", "°F", "F"}
 
 QUANTITY_RE = re.compile(
     r"(?<![\w.])([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*"
-    r"([A-Za-zµμÅ°%][A-Za-z0-9µμÅ°%/^·\-\s]*)?"
+    r"([A-Za-zµμÅ°%][A-Za-z0-9µμÅ°%/^·\-\s]{0,24})?"
 )
 
 

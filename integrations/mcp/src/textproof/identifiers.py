@@ -11,7 +11,7 @@ Three things every Indian product parses and most get subtly wrong:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 
 from .numbers import to_ascii_digits
 
