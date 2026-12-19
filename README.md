@@ -176,3 +176,7 @@ USD 1 million in consolidated annual revenue, subject to the license terms.
   url    = {https://compactintelligence.in/blog/terminus-1}
 }
 ```
+
+## Run on CPU in Colab (no GPU)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/varun29-git/terminus-1/blob/main/notebooks/terminus1_quickstart.ipynb)
+Runs the 1.30 GB Q4_K_M GGUF with llama.cpp on CPU, in about three minutes.
