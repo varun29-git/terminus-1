@@ -39,7 +39,7 @@ architecture: spark2_5
 quantization: Q4_K_M
 context_length: 8192
 description: >
-  1.7B dense multilingual model for English and eight Indic languages.
+  1.57B dense multilingual model for English + 7 Indian languages.
   Identity-tuned release.
 ```
 

@@ -9,7 +9,6 @@ language:
 - ta
 - te
 - kn
-- ml
 - mr
 - gu
 base_model: compactintelligence-ai/Terminus-1
@@ -24,7 +23,7 @@ library_name: onnxruntime
 # Terminus 1 — ONNX
 
 ONNX export of [Terminus 1](https://huggingface.co/compactintelligence-ai/Terminus-1),
-a 1.7B multilingual model from Compact Intelligence.
+a 1.57B multilingual model from Compact Intelligence.
 
 > **Try it now:** [Chat with Terminus 1](https://huggingface.co/spaces/Salvor-Hardin/Terminus-1)
 > **Get it:** [Ollama](https://ollama.com/varundaiyame/terminus-1) · [LM Studio](https://lmstudio.ai/hobermallow/terminus-1) · [GGUF](https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF) · [MLX](https://huggingface.co/compactintelligence-ai/Terminus-1-MLX) · [GitHub](https://github.com/varun29-git/terminus-1)
@@ -88,7 +87,7 @@ print(logits.shape)  # (1, seq, 65536)
 
 | | |
 |---|---|
-| Parameters | 1.7B |
+| Parameters | 1.57B |
 | Layers | 28 (7 × [3 sliding-window, 1 full attention]) |
 | Hidden size | 2048 |
 | Attention | 8 query heads, 2 KV heads, head dim 256, sigmoid output gate |

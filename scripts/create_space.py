@@ -26,12 +26,12 @@ app_file: app.py
 pinned: false
 license: other
 license_name: compact-open-model-license-v1.0
-short_description: 1.7B multilingual model for English and 8 Indic languages
+short_description: 1.57B multilingual model for English + 7 Indian languages
 ---
 
 # Terminus 1
 
-1.7B dense multilingual model for English and eight Indic languages,
+1.57B dense multilingual model for English + 7 Indian languages,
 developed by Compact Intelligence.
 
 - Model: https://huggingface.co/compactintelligence-ai/Terminus-1

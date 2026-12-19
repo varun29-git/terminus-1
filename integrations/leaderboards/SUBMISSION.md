@@ -16,7 +16,7 @@ directly (email, or a hosted OpenAI-compatible endpoint).
 ## IndicLLMs — ready to send
 
 **To:** support@codersgenai.com
-**Subject:** Model submission: Terminus 1 (1.7B, 8 Indic languages)
+**Subject:** Model submission: Terminus 1 (1.57B, English + 7 Indian languages)
 
 ```
 Hello,
@@ -25,10 +25,10 @@ I would like to submit Terminus 1 for the Indic LLM Leaderboard.
 
 Model: Terminus 1
 Maker: Compact Intelligence
-Parameters: 1.7B
+Parameters: 1.57B
 Context: 32,768 tokens
-Languages: Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
-Gujarati, plus English
+Languages: English, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati,
+Kannada
 Modes: thinking and non-thinking
 License: Compact Open Model License v1.0 (permits evaluation and publishing
 results)

@@ -9,7 +9,7 @@ language: [en, hi, bn, ta, te, mr, gu, kn]
 tags: [terminus, multilingual, reasoning, custom_code]
 ---
 
-![Terminus 1](assets/terminus-cover.png)
+![Terminus 1](https://huggingface.co/compactintelligence-ai/Terminus-1/resolve/main/assets/terminus-cover.png)
 
 # Terminus 1
 
@@ -24,7 +24,7 @@ Terminus 1 is an open-weight multilingual language model developed by Compact In
 - **Compact architecture:** approximately 1.57B trainable parameters in the research configuration.
 - **Multilingual capability:** the research model leads every compared model up to 2.5B parameters on five Indian-language benchmarks in both thinking and non-thinking modes.
 - **Reasoning:** with thinking enabled, the research model surpasses the compared Krutrim-2 12B and Param2 17B models on all five Indic benchmarks.
-- **Token efficiency:** 37.5% fewer Indic tokens than the Spark base tokenizer on Belebele, with a 0.9% increase in English token count.
+- **Token efficiency:** on Belebele, the rebuilt tokenizer uses fewer tokens than the Spark base tokenizer: Telugu −41.9%, Tamil −34.2%, Kannada −32.2%, Marathi −28.7%, Bengali −28.6%, Gujarati −27.0%, Hindi −24.7%. English token count changes by +0.9%.
 
 ### Model information
 
@@ -132,7 +132,7 @@ the output limit. Their task scores when a natural finish is also required are
 
 ### Tokenizer efficiency
 
-On 100 parallel Belebele passages per language, Terminus 1 uses 37.5% fewer Indic tokens than the Spark base tokenizer, corresponding to 1.60× as much text per fixed token budget on this corpus. English token count increases by 0.9%. These are tokenizer measurements, not measured latency or energy gains.
+On 100 parallel Belebele passages per language, token counts with the Terminus 1 tokenizer change vs the Spark base tokenizer as follows: Telugu −41.9%, Tamil −34.2%, Kannada −32.2%, Marathi −28.7%, Bengali −28.6%, Gujarati −27.0%, Hindi −24.7%, English +0.9%. These are tokenizer measurements, not measured latency or energy gains.
 
 ## Intended use and limitations
 

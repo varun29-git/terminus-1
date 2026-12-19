@@ -9,7 +9,6 @@ runtimes.
 | `Terminus-1-Q4_0.gguf` | 1.22 GB | smallest, fastest |
 | `Terminus-1-Q4_K_M.gguf` | 1.30 GB | **recommended** quality/size |
 | `Terminus-1-Q8_0.gguf` | 1.94 GB | near-lossless |
-| `Terminus-1-BF16.gguf` | 3.42 GB | reference |
 
 The GGUF files embed the chat template, so the runtimes below pick up the
 `<|System|>…<|User|>…<|Bot|>` format automatically.

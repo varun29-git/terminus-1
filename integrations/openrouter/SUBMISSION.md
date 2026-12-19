@@ -49,7 +49,7 @@ OpenRouter's model submission form asks for:
 | Modality | text → text |
 | Pricing | provider cost + margin |
 | Provider endpoint | the URL from step 2 |
-| Description | 1.7B dense multilingual model for English and eight Indic languages. |
+| Description | 1.57B dense multilingual model for English + 7 Indian languages. |
 | License | Compact Open Model License v1.0 |
 
 ## Step 4 — verify

@@ -7,10 +7,10 @@ code and docs go to GitHub.
 
 | Purpose | Location | Status |
 |---|---|---|
-| Release repo (card, quickstarts, demos) | `github.com/varun29-git/terminus-1` | ✅ live (private) |
+| Release repo (card, quickstarts, demos) | `github.com/varun29-git/terminus-1` | ✅ live (public) |
 | Model weights (BF16) | `huggingface.co/compactintelligence-ai/Terminus-1` | ✅ live (public) |
 | GGUF variants | `huggingface.co/compactintelligence-ai/Terminus-1-GGUF` | ✅ live (public) |
-| Space demo | `huggingface.co/spaces/compactintelligence-ai/terminus-1` | ⛔ needs Team plan |
+| Space demo | `huggingface.co/spaces/Salvor-Hardin/Terminus-1` | ✅ live (public) |
 | Org profile | `huggingface.co/compactintelligence-ai` | ✅ live (static) |
 
 ## Assets
@@ -21,10 +21,9 @@ code and docs go to GitHub.
 | Q4_0 GGUF | `gguf/q4_0/model.gguf` | 1.22 GB | ✅ uploaded |
 | Q4_K_M GGUF | `gguf/q4_k_m/model.gguf` | 1.30 GB | ✅ uploaded |
 | Q8_0 GGUF | `gguf/q8_0/model.gguf` | 1.94 GB | ✅ uploaded |
-| BF16 GGUF | `gguf/bf16/model.gguf` | 3.42 GB | ⛔ optional |
 | Model card | `release/model_card_terminus1.md` | — | ✅ live on HF |
 | License | Compact Open Model License v1.0 | — | ✅ live on HF |
-| HF Space app | `release/local/hf_space/` | — | ✅ built, ⛔ not hosted |
+| HF Space app | `release/local/hf_space/` | — | ✅ built, ✅ hosted at `huggingface.co/spaces/Salvor-Hardin/Terminus-1` |
 | Colab notebook | `release/local/colab_quickstart.ipynb` | — | ✅ |
 | Ollama Modelfile | `release/local/Ollama.Modelfile` | — | ✅ |
 | LM Studio metadata | `release/local/model.yaml` | — | ✅ |
@@ -68,7 +67,7 @@ Configs and submission docs live in `release/integrations/`.
 1. ✅ **HF model repo** — BF16 `model_final` live.
 2. ✅ **HF GGUF repo** — Q4_0, Q4_K_M, Q8_0 live.
 3. ✅ **GitHub release repo** — card, quickstarts, demos, launch checklist.
-4. ⛔ **HF Space** — blocked on Team plan (Gradio Spaces are paid).
+4. ✅ **HF Space** — live at `huggingface.co/spaces/Salvor-Hardin/Terminus-1`.
 5. ⛔ **Ollama library PR** — `release/local/ollama_library.md`.
 6. ⛔ **Announce** — X thread, r/LocalLLaMA, HN Show HN.
 
@@ -88,6 +87,5 @@ Configs and submission docs live in `release/integrations/`.
 
 | Blocker | Owner | Fix |
 |---|---|---|
-| HF Space hosting | human | upgrade org to Team/Enterprise, or user to PRO |
 | GitHub org `compactintelligence-ai` | human | create org, transfer repo |
 | Announcement copy | agent | draft on request |

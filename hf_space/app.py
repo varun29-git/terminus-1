@@ -34,7 +34,7 @@ demo = gr.ChatInterface(
     additional_inputs=[gr.Checkbox(label="Thinking mode", value=False)],
     title="Terminus 1",
     description=(
-        "1.7B dense multilingual model for English and eight Indic languages, "
+        "1.57B dense multilingual model for English + 7 Indian languages, "
         "developed by Compact Intelligence."
     ),
     examples=[
