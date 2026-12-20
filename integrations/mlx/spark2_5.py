@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 import mlx.core as mx
 import mlx.nn as nn
 
-from .base import BaseModelArgs, create_attention_mask, scaled_dot_product_attention
+from mlx_lm.models.base import BaseModelArgs, create_attention_mask, scaled_dot_product_attention
 
 
 @dataclass
@@ -244,8 +244,8 @@ class Model(nn.Module):
         # `model.embed_tokens`. Everything else maps 1:1.
         out = {}
         for k, v in weights.items():
-            if k == "model.embedding.weight":
-                k = "model.embed_tokens.weight"
+            if k.startswith("model.embedding."):
+                k = "model.embed_tokens." + k.removeprefix("model.embedding.")
             out[k] = v
         if self.args.tie_word_embeddings:
             out.pop("lm_head.weight", None)

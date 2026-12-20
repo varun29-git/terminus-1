@@ -13,23 +13,43 @@ port adds a model file to `mlx-lm` and converts the weights.
 | Inference | ✅ correct identity: "I'm Terminus 1, an AI assistant developed by Compact Intelligence." |
 | Speed | ✅ runs on Apple Silicon GPU (Metal) |
 
-## Install
+## Install and run
 
-```bash
-pip install mlx mlx-lm
+On an Apple Silicon Mac, create a dedicated Python environment and install the
+verified runtime versions.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install "mlx-lm==0.32.2" "transformers==5.19.0"
+mlx_lm.generate --model compactintelligence-ai/Terminus-1-MLX-4bit \
+  --trust-remote-code --prompt "Who are you?" --max-tokens 256
 ```
 
-## Add the model file
+The model includes its architecture implementation as `spark2_5.py` and declares
+it through `model_file` in its configuration. Review that file before enabling
+`--trust-remote-code`. The loader handles the model inside this environment.
 
-Copy `spark2_5.py` into the `mlx-lm` models directory:
+For a direct response in Python, apply the shipped chat template.
 
-```bash
-python -c "import mlx_lm, os; print(os.path.dirname(mlx_lm.__file__))"
-cp spark2_5.py "$(python -c 'import mlx_lm, os; print(os.path.dirname(mlx_lm.__file__))')/models/"
+```python
+from mlx_lm import load, generate
+
+model, tokenizer = load(
+    "compactintelligence-ai/Terminus-1-MLX-4bit",
+    tokenizer_config={"trust_remote_code": True},
+    trust_remote_code=True,
+)
+prompt = tokenizer.apply_chat_template(
+    [{"role": "user", "content": "भारत की राजधानी क्या है?"}],
+    tokenize=False, add_generation_prompt=True, enable_thinking=False,
+)
+print(generate(model, tokenizer, prompt=prompt, max_tokens=256))
 ```
 
-`mlx-lm` loads `mlx_lm.models.<model_type>`, and the config's `model_type` is
-`spark2_5`, so no registry edit is needed.
+The same loader supports the 8-bit and BF16 repository variants. The 4-bit
+artifact was checked on an Apple M2 for English, Hindi and arithmetic after
+repairing architecture discovery and quantized embedding key conversion.
 
 ## Convert the weights
 

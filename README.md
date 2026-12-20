@@ -16,6 +16,22 @@ hybrid sliding/full attention stack and a rebuilt 65,536-token vocabulary
 This repository is the **release home**: model card, quickstarts, integration
 configs, demos, and validation evidence. The weights live on Hugging Face.
 
+## Choose a download
+
+| Device or task | Recommended starting point |
+|---|---|
+| Windows, Linux or Mac desktop | [GGUF Q4_K_M in LM Studio](quickstarts/lmstudio.md) |
+| Ollama | `ollama run hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M` |
+| Apple Silicon with Python | [MLX 4-bit setup](integrations/mlx/README.md) |
+| Android | [Compact Intelligence app](https://compactintelligence.in/terminus) |
+| Training and adaptation | [BF16 weights and pinned Transformers dependencies](quickstarts/README.md) |
+| Try before downloading | [Live chat](https://huggingface.co/spaces/Salvor-Hardin/Terminus-1) |
+
+Start desktop chat with an 8,192-token context and increase it when memory
+allows. The model's maximum positional limit is larger than its 32K training
+length. The GGUF includes the prompt template. Use the runtime's native chat
+and thinking controls.
+
 ## Downloads and links
 
 | | |
