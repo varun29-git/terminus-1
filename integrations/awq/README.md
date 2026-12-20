@@ -19,7 +19,7 @@ so this release does not ship one.
 | Path | Artifact | Status |
 |---|---|---|
 | llama.cpp / Ollama | `Terminus-1-GGUF` — Q4_0, Q4_K_M, Q8_0 | shipped, verified |
-| Ollama | [Company GGUF route](../../quickstarts/ollama_library.md) | HF source available; company registry publication pending |
+| Ollama | [Company GGUF route](../../quickstarts/ollama_library.md) | company registry published with license and 8K defaults |
 | LM Studio | `lmstudio.ai/hobermallow/terminus-1` | published |
 | Apple Silicon | `Terminus-1-MLX` | shipped, verified |
 | ONNX Runtime | `Terminus-1-ONNX` (fp32) | shipped, verified |

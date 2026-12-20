@@ -29,7 +29,7 @@ import urllib.error
 import urllib.request
 
 HF_REPO = "compactintelligence-ai/Terminus-1"
-OLLAMA_MODEL = "hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M"
+OLLAMA_MODEL = "compactintelligence/terminus-1"
 OLLAMA_URL = "http://localhost:11434"
 
 # transformers versions known to break, and how they break.

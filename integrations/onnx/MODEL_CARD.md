@@ -26,7 +26,7 @@ ONNX export of [Terminus 1](https://huggingface.co/compactintelligence-ai/Termin
 a 1.57B multilingual model from Compact Intelligence.
 
 > **Try it now:** [Chat with Terminus 1](https://huggingface.co/spaces/Salvor-Hardin/Terminus-1)
-> **Get it:** [Ollama](https://github.com/varun29-git/terminus-1/blob/main/quickstarts/ollama_library.md) · [LM Studio](https://lmstudio.ai/hobermallow/terminus-1) · [GGUF](https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF) · [MLX](https://huggingface.co/compactintelligence-ai/Terminus-1-MLX) · [GitHub](https://github.com/varun29-git/terminus-1)
+> **Get it:** [Ollama](https://ollama.com/compactintelligence/terminus-1) · [LM Studio](https://lmstudio.ai/hobermallow/terminus-1) · [GGUF](https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF) · [MLX](https://huggingface.co/compactintelligence-ai/Terminus-1-MLX) · [GitHub](https://github.com/varun29-git/terminus-1)
 
 ## What this is
 

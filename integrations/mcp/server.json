@@ -26,9 +26,9 @@
         },
         {
           "name": "TERMINUS_MODEL",
-          "description": "Model name to request from the endpoint. Defaults to hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M.",
+          "description": "Model name to request from the endpoint. Defaults to compactintelligence/terminus-1.",
           "isRequired": false,
-          "default": "hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M"
+          "default": "compactintelligence/terminus-1"
         }
       ]
     }

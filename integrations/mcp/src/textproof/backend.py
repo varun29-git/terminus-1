@@ -26,7 +26,7 @@ import urllib.request
 from dataclasses import dataclass
 
 DEFAULT_BASE = os.environ.get("TERMINUS_BASE_URL", "http://localhost:11434/v1")
-DEFAULT_MODEL = os.environ.get("TERMINUS_MODEL", "hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M")
+DEFAULT_MODEL = os.environ.get("TERMINUS_MODEL", "compactintelligence/terminus-1")
 TIMEOUT = float(os.environ.get("TERMINUS_TIMEOUT", "180"))
 
 LANGUAGE_NAMES = {
