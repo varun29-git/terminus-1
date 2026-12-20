@@ -24,7 +24,8 @@ configs, demos, and validation evidence. The weights live on Hugging Face.
 | Ollama | `ollama run hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M` |
 | Apple Silicon with Python | [MLX 4-bit setup](integrations/mlx/README.md) |
 | Android | [Compact Intelligence app](https://compactintelligence.in/terminus) |
-| Training and adaptation | [BF16 weights and pinned Transformers dependencies](quickstarts/README.md) |
+| Base model for adaptation | [Terminus 1 Base](quickstarts/base.md) |
+| Assistant BF16 weights | [Pinned Transformers setup](quickstarts/README.md) |
 | Try before downloading | [Live chat](https://huggingface.co/spaces/Salvor-Hardin/Terminus-1) |
 
 Start desktop chat with an 8,192-token context and increase it when memory

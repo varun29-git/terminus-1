@@ -51,6 +51,7 @@ The llama.cpp family (GGUF) and MLX are the paths that work end to end.
 | Platform | Path | Status |
 |---|---|---|
 | Hugging Face | `huggingface.co/compactintelligence-ai/Terminus-1` | ✅ live |
+| HF Base | `huggingface.co/compactintelligence-ai/Terminus-1-Base` | ✅ recovered CPT update 720, functional checks passed; benchmarks pending |
 | HF GGUF | `huggingface.co/compactintelligence-ai/Terminus-1-GGUF` | ✅ live |
 | HF MLX | `huggingface.co/compactintelligence-ai/Terminus-1-MLX` | ✅ live |
 | HF ONNX | `huggingface.co/compactintelligence-ai/Terminus-1-ONNX` | ✅ live, verified |
