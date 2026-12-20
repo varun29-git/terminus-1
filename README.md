@@ -32,6 +32,8 @@ allows. The model's maximum positional limit is larger than its 32K training
 length. The GGUF includes the prompt template. Use the runtime's native chat
 and thinking controls.
 
+[Run the multilingual document and order examples](examples/README.md).
+
 ## Downloads and links
 
 | | |
