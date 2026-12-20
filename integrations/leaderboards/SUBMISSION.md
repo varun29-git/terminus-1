@@ -36,7 +36,7 @@ results)
 Links
 - Hugging Face (BF16): https://huggingface.co/compactintelligence-ai/Terminus-1
 - GGUF: https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF
-- Ollama: https://ollama.com/varundaiyame/terminus-1
+- Ollama: https://github.com/varun29-git/terminus-1/blob/main/quickstarts/ollama_library.md
 - Recommended quantisation: Q4_K_M (GGUF), or the Ollama tag above
 - Chat template: standard, shipped in tokenizer_config.json
 - Website: https://github.com/varun29-git/terminus-1

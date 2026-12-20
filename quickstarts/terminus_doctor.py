@@ -29,7 +29,7 @@ import urllib.error
 import urllib.request
 
 HF_REPO = "compactintelligence-ai/Terminus-1"
-OLLAMA_MODEL = "varundaiyame/terminus-1"
+OLLAMA_MODEL = "hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M"
 OLLAMA_URL = "http://localhost:11434"
 
 # transformers versions known to break, and how they break.
@@ -107,7 +107,7 @@ def check_ollama() -> bool:
     names = [m.get("name", "") for m in tags.get("models", [])]
     record("Ollama reachable", True, f"{len(names)} model(s)")
 
-    match = next((n for n in names if "terminus" in n.lower()), None)
+    match = next((n for n in names if n.removesuffix(":latest") == OLLAMA_MODEL.removesuffix(":latest")), None)
     if not match:
         record(
             "Terminus 1 pulled", False, "not in the Ollama model list",
@@ -248,11 +248,14 @@ def check_multilingual(chat) -> None:
 # ---------------------------------------------------------------------------
 
 def main() -> int:
+    global OLLAMA_MODEL
     ap = argparse.ArgumentParser(description="Check that Terminus 1 runs correctly.")
     ap.add_argument("--ollama", action="store_true", help="check the Ollama model")
+    ap.add_argument("--ollama-model", default=OLLAMA_MODEL, help="exact Ollama model ID to check")
     ap.add_argument("--gguf", metavar="FILE", help="check a GGUF file")
     ap.add_argument("--hf", action="store_true", help="check the transformers path")
     args = ap.parse_args()
+    OLLAMA_MODEL = args.ollama_model
 
     print("Terminus 1 doctor")
     print(f"  {platform.system()} {platform.machine()}, Python {sys.version.split()[0]}")

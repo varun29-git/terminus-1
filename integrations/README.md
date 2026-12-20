@@ -55,7 +55,7 @@ The llama.cpp family (GGUF) and MLX are the paths that work end to end.
 | HF GGUF | `huggingface.co/compactintelligence-ai/Terminus-1-GGUF` | ✅ live |
 | HF MLX | `huggingface.co/compactintelligence-ai/Terminus-1-MLX` | ✅ live |
 | HF ONNX | `huggingface.co/compactintelligence-ai/Terminus-1-ONNX` | ✅ live, verified |
-| Ollama | `ollama.com/varundaiyame/terminus-1` | ✅ live |
+| Ollama | `ollama run hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M` | ✅ live |
 | Ollama library | `quickstarts/ollama_library.md` | ⏳ issue 20528 open |
 | LM Studio | `lmstudio.ai/hobermallow/terminus-1` | ✅ live |
 | OpenRouter | `integrations/openrouter/` | ⚠️ needs a provider that loads the arch |

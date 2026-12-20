@@ -71,9 +71,10 @@ Twenty-nine tools work immediately. For `translate` and `transcreate`, point
 it at any OpenAI-compatible server:
 
 ```bash
-ollama serve                                    # default endpoint
+ollama serve                                    # default endpoint; leave running in a separate terminal
+ollama pull hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M
 export TERMINUS_BASE_URL=http://localhost:11434/v1
-export TERMINUS_MODEL=varundaiyame/terminus-1
+export TERMINUS_MODEL=hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M
 ```
 
 ## Wire it into your agent

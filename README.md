@@ -3,7 +3,7 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/varun29-git/terminus-1/blob/main/notebooks/terminus1_quickstart.ipynb)
 [![Live Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Live%20Demo-Terminus%201-yellow)](https://huggingface.co/spaces/Salvor-Hardin/Terminus-1)
 [![GGUF](https://img.shields.io/badge/%F0%9F%A4%97%20GGUF-Terminus--1--GGUF-blue)](https://huggingface.co/compactintelligence-ai/Terminus-1-GGUF)
-[![Ollama](https://img.shields.io/badge/Ollama-varundaiyame%2Fterminus--1-black)](https://ollama.com/varundaiyame/terminus-1)
+[![Ollama](https://img.shields.io/badge/Ollama-Compact%20Intelligence-black)](https://github.com/varun29-git/terminus-1/blob/main/quickstarts/ollama_library.md)
 
 **Try it now:** [Live Demo Space](https://huggingface.co/spaces/Salvor-Hardin/Terminus-1) · [Open in Colab (CPU, no GPU)](https://colab.research.google.com/github/varun29-git/terminus-1/blob/main/notebooks/terminus1_quickstart.ipynb) · `ollama run hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M`
 
@@ -46,7 +46,7 @@ and thinking controls.
 | **MLX 4-bit** | https://huggingface.co/compactintelligence-ai/Terminus-1-MLX-4bit |
 | **MLX 8-bit** | https://huggingface.co/compactintelligence-ai/Terminus-1-MLX-8bit |
 | **ONNX** | https://huggingface.co/compactintelligence-ai/Terminus-1-ONNX |
-| **Ollama** | https://ollama.com/varundaiyame/terminus-1 |
+| **Ollama** | https://github.com/varun29-git/terminus-1/blob/main/quickstarts/ollama_library.md |
 | **LM Studio** | https://lmstudio.ai/hobermallow/terminus-1 |
 | **Colab (CPU quickstart)** | https://colab.research.google.com/github/varun29-git/terminus-1/blob/main/notebooks/terminus1_quickstart.ipynb |
 | **Research release / blog** | https://compactintelligence.in/blog/terminus-1 |
@@ -113,8 +113,6 @@ Belebele token-count change vs the base Spark-X2.5-1.7B tokenizer:
 
 ```bash
 ollama run hf.co/compactintelligence-ai/Terminus-1-GGUF:Q4_K_M
-# or from the Ollama page: https://ollama.com/varundaiyame/terminus-1
-ollama run varundaiyame/terminus-1
 ```
 
 ### llama.cpp (b10829 or newer)

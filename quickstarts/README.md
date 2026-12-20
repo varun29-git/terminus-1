@@ -32,22 +32,11 @@ It checks Python, the transformers version, that the model loads, and then
 runs three behaviour tests: identity, thinking mode, and Hindi. Every failure
 prints the exact fix. Exit code 0 means you are good.
 
-```
-Terminus 1 doctor
-  Darwin arm64, Python 3.13.13
+The doctor checks the exact configured model ID. Use `--ollama-model MODEL`
+to check another installed alias. A different model with “terminus” in its
+name does not qualify as the requested artifact. These are installation
+checks, not a capability benchmark.
 
-Environment
-  [PASS] Python >= 3.10 — found 3.13
-  [PASS] Ollama reachable — 2 model(s)
-  [PASS] Terminus 1 pulled — varundaiyame/terminus-1:latest
-
-Behaviour
-  [PASS] Identity check — I'm Terminus 1, an AI assistant developed by Compact Intelligence.
-  [PASS] Thinking mode — correct: 391
-  [PASS] Hindi check — 26 Devanagari characters
-
-6/6 checks passed
-```
 
 ## Requirements (transformers path)
 
