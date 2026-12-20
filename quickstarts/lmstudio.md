@@ -14,7 +14,9 @@ lms get hobermallow/terminus-1
 
 Begin with an 8,192-token context. Enable GPU offload and Flash Attention when
 supported by your device. Increase context after checking available memory.
-Use the prompt template embedded in the GGUF and the native Think control.
+Use the prompt template embedded in the GGUF. Hub revision 3 adds an
+**Enable Thinking** control, which defaults to off, and an 8,192-token load
+context. Direct downloads may expose different controls in the installed app.
 Automatic chat naming and generation statistics belong to LM Studio's normal
 chat interface. Tool integrations can be enabled through its Integrations menu.
 

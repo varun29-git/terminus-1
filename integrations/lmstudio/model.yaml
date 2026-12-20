@@ -1,0 +1,34 @@
+model: hobermallow/terminus-1
+base:
+  - key: compactintelligence-ai/Terminus-1-GGUF
+    sources:
+      - type: huggingface
+        user: compactintelligence-ai
+        repo: Terminus-1-GGUF
+metadataOverrides:
+  domain: llm
+  architectures:
+    - spark2_5
+  compatibilityTypes:
+    - gguf
+  paramsStrings:
+    - 1.7B
+  contextLengths:
+    - 32768
+  vision: false
+  reasoning: true
+  trainedForToolUse: true
+config:
+  load:
+    fields:
+      - key: llm.load.contextLength
+        value: 8192
+customFields:
+  - key: enableThinking
+    displayName: Enable Thinking
+    description: Allow the model to reason before answering
+    type: boolean
+    defaultValue: false
+    effects:
+      - type: setJinjaVariable
+        variable: enable_thinking
