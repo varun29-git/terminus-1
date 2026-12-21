@@ -252,3 +252,8 @@ commands used.
   url    = {https://compactintelligence.in/blog/terminus-1}
 }
 ```
+
+
+### Building additional GGUF quantizations
+
+The rebuilt Terminus vocabulary needs explicit recognition by the GGUF converter. See the [verified conversion helper and guide](integrations/llama-cpp/README.md) for the tokenizer-class compatibility repair and Spark pre-tokenizer mapping. The vocabulary and model weights are preserved.
